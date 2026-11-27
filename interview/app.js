@@ -35,8 +35,8 @@ function toast(msg, kind) {
 }
 function busy(on, label) { $("busy").hidden = !on; if (label) $("busy-label").textContent = label; }
 const needKey = () => {
-  if (S.settings.key) return false;
-  toast("Add your API key in Settings to use the AI parts.", "bad"); openSettings(); return true;
+  if (E.conn(S.settings).key) return false;
+  toast("Add a free Gemini key (or an Anthropic key) in Settings to use the AI parts.", "bad"); openSettings(); return true;
 };
 
 /* The coach sees the same profile the CV maker uses, plus the stories and project
@@ -68,7 +68,7 @@ PITCH: ${C.pitch.long}`;
 }
 const call = (user, schema, maxTokens = 3000) => {
   S.abort = new AbortController();
-  return E.callClaude({ key: S.settings.key, model: S.settings.model, system: system(), user, schema,
+  return E.callClaude({ ...E.conn(S.settings), system: system(), user, schema,
     maxTokens, effort: "medium", signal: S.abort.signal });
 };
 async function ai(label, fn) {
@@ -375,7 +375,7 @@ function renderMock(host) {
           `<option${s === st.style ? " selected" : ""}>${s}</option>`).join("")}</select>
       <label>Questions</label><select id="mn">${[4, 6, 8, 10].map(n => `<option${n === st.n ? " selected" : ""}>${n}</option>`).join("")}</select>
       <p class="meta" style="margin-top:10px">One question at a time. Answer by talking (Speak button) or typing. You get a short
-        note on each answer, follow-ups where you were vague, and a debrief at the end. Roughly 5-10p per interview on Sonnet.</p>
+        note on each answer, follow-ups where you were vague, and a debrief at the end. Free on Gemini; roughly 5-10p per interview on Claude Sonnet.</p>
       <button class="go" id="mgo">Start the interview</button>`);
     host.appendChild(c);
     $("mgo").onclick = async () => {
@@ -597,8 +597,9 @@ function renderLibrary(host) {
 
 function openSettings() {
   $("s-key").value = S.settings.key || "";
+  $("s-gkey").value = S.settings.gkey || "";
   $("s-model").innerHTML = Object.entries(E.MODELS).map(([id, v]) =>
-    `<option value="${id}"${S.settings.model === id ? " selected" : ""}>${v.label}</option>`).join("");
+    `<option value="${id}"${E.conn(S.settings).model === id ? " selected" : ""}>${v.label}</option>`).join("");
   $("dlg").showModal();
 }
 
@@ -619,7 +620,7 @@ async function init() {
   $("s-close").onclick = () => $("dlg").close();
   $("s-save").onclick = () => {
     const all = LS.get("kc_settings", {});
-    Object.assign(all, { key: $("s-key").value.trim(), model: $("s-model").value });
+    Object.assign(all, { key: $("s-key").value.trim(), gkey: $("s-gkey").value.trim(), model: $("s-model").value });
     LS.set("kc_settings", all); Object.assign(S.settings, all);
     $("dlg").close(); toast("Saved.", "good");
   };

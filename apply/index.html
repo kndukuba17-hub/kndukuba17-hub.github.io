@@ -217,11 +217,15 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 
 <dialog id="dlg">
   <h3 style="margin:0 0 4px;font-size:1rem">Settings</h3>
-  <label>Anthropic API key</label>
-  <input id="s-key" type="password" autocomplete="off" placeholder="sk-ant-...">
-  <p class="hintrow">Stored in this browser only, never in the site. Get one at console.anthropic.com.
-    You pay for your own usage — roughly 20p per application on Opus, about half that on Sonnet.</p>
   <label>Model</label><select id="s-model"></select>
+  <label>Gemini API key (free)</label>
+  <input id="s-gkey" type="password" autocomplete="off" placeholder="AIza...">
+  <p class="hintrow">Free, no card: sign in at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--acc)">aistudio.google.com/apikey</a>
+    and press Create API key. The free tier has a daily cap of a few applications on Flash; when it runs out
+    this switches to Flash-Lite by itself. On the free tier Google may use what you send to improve its models.</p>
+  <label>Anthropic API key (paid, optional)</label>
+  <input id="s-key" type="password" autocomplete="off" placeholder="sk-ant-...">
+  <p class="hintrow">Only needed for the Claude models: roughly 20p per application on Opus. Both keys stay in this browser only.</p>
   <label>Email</label><input id="s-email" type="email" placeholder="you@example.com">
   <label>Phone</label><input id="s-phone" type="tel" placeholder="+44 ...">
   <label>Location</label><input id="s-loc" placeholder="London, UK">
@@ -230,7 +234,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
     <button class="ghost" id="s-save" style="flex:1">Save</button>
     <button class="ghost" id="s-close" style="flex:1">Close</button>
   </div>
-  <button class="ghost danger" id="s-forget">Forget my API key</button>
+  <button class="ghost danger" id="s-forget">Forget my API keys</button>
 </dialog>
 
 <script type="module" src="app.js"></script>

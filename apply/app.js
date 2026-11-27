@@ -201,7 +201,7 @@ function expRow(e, i) {
 /* ------------------------------------------------------------- CV importing ---- */
 
 async function importCvText(text) {
-  if (!S.settings.key) { toast("Add your API key in Settings first.", "bad"); return; }
+  if (!E.conn(S.settings).key) { toast("Add your API key in Settings first.", "bad"); return; }
   if (text.trim().length < 200) { toast("That is too short to read as a CV.", "bad"); return; }
   busy(true, "Reading your CV...");
   try {
@@ -221,7 +221,7 @@ async function importCvText(text) {
         interests: { type: "array", items: { type: "string" } },
       } };
     const { data, usage } = await E.callClaude({
-      key: S.settings.key, model: S.settings.model,
+      ...E.conn(S.settings),
       system: [{ type: "text", text: "You extract structured data from CVs. Copy what is written. Never infer a date, employer or qualification that is not on the page. Leave a field as an empty string if the CV does not say." }],
       user: `<cv>\n${text.slice(0, 30000)}\n</cv>\n\nExtract every role, qualification, skill line and interest exactly as written.`,
       schema, maxTokens: 8000, effort: "medium",
@@ -270,7 +270,8 @@ function busy(on, label) {
 function meter(usage) {
   S.cost += E.costOf(usage, S.settings.model);
   S.calls++;
-  $("meter").textContent = `${S.calls} call${S.calls === 1 ? "" : "s"} · about £${(S.cost * 0.79).toFixed(2)}`;
+  $("meter").textContent = `${S.calls} call${S.calls === 1 ? "" : "s"} · ` +
+    (E.isGemini(usage.model || S.settings.model) && !S.cost ? "free (Gemini)" : `about £${(S.cost * 0.79).toFixed(2)}`);
 }
 
 async function getJobText() {
@@ -294,7 +295,7 @@ async function getJobText() {
 }
 
 async function runAnalysis() {
-  if (!S.settings.key) { toast("Add your API key in Settings first.", "bad"); openSettings(); return; }
+  if (!E.conn(S.settings).key) { toast("Add your API key in Settings first.", "bad"); openSettings(); return; }
   const job = await getJobText();
   if (!job) return;
   S.job = job;
@@ -311,7 +312,7 @@ async function runAnalysis() {
   busy(true, "Working out what they actually want...");
   try {
     const ctx = { jobText: job.text, jobSource: job.source,
-      call: { key: S.settings.key, model: S.settings.model, system: E.buildSystem(S.profile), signal: S.abort.signal } };
+      call: { ...E.conn(S.settings), system: E.buildSystem(S.profile), signal: S.abort.signal } };
     const { data, usage } = await E.analyseJob(ctx);
     meter(usage);
     if (!data.usable) { toast(data.not_usable_why || "That does not read as a job advert.", "bad"); return; }
@@ -325,7 +326,7 @@ async function runAnalysis() {
 async function runGeneration() {
   S.abort = new AbortController();
   const ctx = { jobText: S.job.text, jobSource: S.job.source, layout: layout(),
-    call: { key: S.settings.key, model: S.settings.model, system: E.buildSystem(S.profile), signal: S.abort.signal } };
+    call: { ...E.conn(S.settings), system: E.buildSystem(S.profile), signal: S.abort.signal } };
   busy(true, "Writing the CV...");
   try {
     let r = await E.writeCV(ctx, S.analysis); meter(r.usage); S.cv = fixCv(r.data);
@@ -423,7 +424,7 @@ async function rerun(kind, ask) {
   busy(true, "Rewriting...");
   try {
     const ctx = { jobText: S.job.text, jobSource: S.job.source,
-      call: { key: S.settings.key, model: S.settings.model, system: E.buildSystem(S.profile), signal: S.abort.signal } };
+      call: { ...E.conn(S.settings), system: E.buildSystem(S.profile), signal: S.abort.signal } };
     const cur = kind === "cv" ? E.cvToText(S.cv) : E.letterToText(S.letter);
     const r = await E.rewriteSection(ctx, kind, S.analysis, cur, ask);
     meter(r.usage);
@@ -528,13 +529,28 @@ function toPdf(id, title) {
 function openSettings() {
   const s = S.settings;
   $("s-key").value = s.key || "";
+  $("s-gkey").value = s.gkey || "";
   $("s-email").value = s.email || "";
   $("s-phone").value = s.phone || "";
   $("s-loc").value = s.loc || "London, UK";
-  const m = $("s-model");
-  m.innerHTML = Object.entries(E.MODELS).map(([id, v]) =>
-    `<option value="${id}"${s.model === id ? " selected" : ""}>${v.label}</option>`).join("");
+  fillModels();
   $("dlg").showModal();
+}
+
+/* Free Gemini models first: that is the option that costs nothing. Extra Gemini versions
+ * appear once a key is saved and Google's model list has been read. */
+let geminiExtra = [];
+function fillModels() {
+  const s = { ...S.settings, model: E.conn(S.settings).model }, m = $("s-model");
+  const opts = [...Object.entries(E.GEMINI_DEFAULTS),
+    ...geminiExtra.filter(id => !E.MODELS[id]).map(id => [id, { label: id + " - free tier" }]),
+    ...Object.entries(E.MODELS).filter(([id]) => !E.isGemini(id))];
+  m.innerHTML = opts.map(([id, v]) => `<option value="${id}"${s.model === id ? " selected" : ""}>${esc(v.label)}</option>`).join("");
+}
+async function refreshGemini() {
+  if (!S.settings.gkey) return;
+  const list = await E.listGeminiModels(S.settings.gkey);
+  if (list) { geminiExtra = list; if ($("dlg").open) fillModels(); }
 }
 
 /* --------------------------------------------------------------------- init ---- */
@@ -547,14 +563,16 @@ async function init() {
   $("s-close").onclick = () => $("dlg").close();
   $("s-save").onclick = () => {
     Object.assign(S.settings, {
-      key: $("s-key").value.trim(), model: $("s-model").value,
+      key: $("s-key").value.trim(), gkey: $("s-gkey").value.trim(), model: $("s-model").value,
       email: $("s-email").value.trim(), phone: $("s-phone").value.trim(), loc: $("s-loc").value.trim(),
     });
-    saveSettings(); $("dlg").close();
-    toast(S.settings.key ? "Saved." : "Saved, but without a key nothing can generate.", S.settings.key ? "good" : "bad");
+    saveSettings(); $("dlg").close(); refreshGemini();
+    const c = E.conn(S.settings);
+    toast(c.key ? "Saved." : `Saved, but there is no ${E.isGemini(c.model) ? "Gemini" : "Anthropic"} key for that model.`, c.key ? "good" : "bad");
   };
   $("s-forget").onclick = () => {
-    S.settings.key = ""; saveSettings(); $("s-key").value = ""; toast("Key removed from this device.");
+    S.settings.key = ""; S.settings.gkey = ""; saveSettings(); $("s-key").value = ""; $("s-gkey").value = "";
+    toast("Keys removed from this device.");
   };
 
   document.querySelectorAll(".stepper b").forEach(b => b.onclick = () => {
@@ -596,7 +614,8 @@ async function init() {
   // editable output: typing in the panes updates what gets exported
   ["cvtext", "covtext"].forEach(id => $(id).addEventListener("input", () => $("edited").hidden = false));
 
-  if (!S.settings.key) toast("Add your Anthropic API key in Settings to start.");
+  if (!E.conn(S.settings).key) toast("Add a free Gemini key (or an Anthropic key) in Settings to start.");
+  refreshGemini();
 }
 
 init().catch(e => {
