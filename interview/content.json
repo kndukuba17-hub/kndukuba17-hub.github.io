@@ -1,0 +1,1031 @@
+{
+ "pitch": {
+  "long": "I'm Kaycee. I studied Psychology at Leicester, and what pulled me in was the research side: using real data to work out why people do what they do. [Swap in your own reason if that is not quite it.] That took me into data properly. I worked as a data analyst at Plan-Net, automating reporting with SQL and Python, and I'm now finishing an MSc in Applied Data Science at Royal Holloway. Alongside the MSc I've done freelance data projects and data science work at Yves OS, an early-stage start-up, mostly behavioural analytics and checking whether LLM outputs are actually good. The project I'm proudest of is a customer-lifetime-value model on about a million real transactions: the top 10% of customers it picked out accounted for around 63% of future revenue. What I want now is a junior role in a team I can learn from, where the analysis changes what people actually do, and [one specific thing about them] is why this one stood out.",
+  "short": "I'm a Psychology graduate finishing an MSc in Applied Data Science. I've used SQL and Python in a data analyst job and on freelance projects, and I build things on real data. My best one is a lifetime-value model where the top 10% of customers it flagged made up about 63% of future revenue. I'm looking for a junior role where I can learn fast and my work gets used, which is why [them] stood out.",
+  "beats": [
+   "Where you started: Psychology, and why it led to data",
+   "What you've done: data analyst job, MSc, freelance + start-up work",
+   "One proof with one number",
+   "What you want: a junior role, a team to learn from, tied to THEM"
+  ],
+  "notes": [
+   {
+    "label": "Do",
+    "text": "Smile, slow down, land the numbers (63%, 0.84). End with a hook back to THEM ('...which is why this role stood out')."
+   },
+   {
+    "label": "Don't",
+    "text": "Don't ramble past ~60s, don't list every job, don't start with 'Well, um, I was born...'. Practise out loud 5×."
+   },
+   {
+    "label": "Tailor",
+    "text": "Swap the last line per company — name the thing about them that excites you (their product, data, sector)."
+   }
+  ]
+ },
+ "projects": [
+  {
+   "name": "Customer Lifetime Value (CLV)",
+   "dataset": "UCI Online Retail II — 1.07M transactions (805k clean, 5,878 customers)",
+   "problem": "Predict each customer's next 6-month spend from RFM behaviour",
+   "method": "XGBoost vs Linear baseline; log target; leakage-safe TIME split",
+   "numbers": "Test R² 0.69 · MAE £600 · 5-fold CV R²(log) 0.35",
+   "result": "Top 10% predicted customers = ~63% of future revenue (top 20% = ~75%)",
+   "tech": "Python, XGBoost, SHAP, pandas",
+   "pitch": "A CLV model whose top 10% of customers capture ~63% of future revenue."
+  },
+  {
+   "name": "Customer Churn (+ live dashboard)",
+   "dataset": "Telco Customer Churn — 7,043 customers, 26.5% churn",
+   "problem": "Predict who will cancel and explain why",
+   "method": "Logistic Regression (chosen) vs RF vs XGBoost; class weights; 5-fold CV; SHAP",
+   "numbers": "ROC-AUC 0.842 (CV 0.845 ± 0.013) · recall 0.78",
+   "result": "Target top 20% risk → reach ~50% of churners; ~£139k/mo revenue at risk (dashboard)",
+   "tech": "Python, scikit-learn, XGBoost, SHAP, JS/SVG dashboard",
+   "pitch": "Churn at 0.84 ROC-AUC with a live retention dashboard."
+  },
+  {
+   "name": "Big Five Personality (Psychology × DS)",
+   "dataset": "OpenPsychometrics IPIP-FFM — 603,322 respondents",
+   "problem": "Validate the five-factor structure and segment personality types",
+   "method": "PCA (factor validation) + K-Means (segmentation)",
+   "numbers": "Within-trait corr 0.37 vs cross-trait 0.01 · PCA elbow at exactly 5 · 4 segments",
+   "result": "Data-driven proof of the Big Five; behavioural segmentation",
+   "tech": "Python, PCA, K-Means, pandas",
+   "pitch": "Validated the Big Five and segmented 603k people — psychology meets data science."
+  },
+  {
+   "name": "Enterprise RAG Assistant",
+   "dataset": "Sample corporate/policy documents",
+   "problem": "Semantic search / the retrieval layer that grounds an LLM",
+   "method": "LangChain, MiniLM sentence embeddings, FAISS vector store, cosine search",
+   "numbers": "Retrieval → cited source passages (retrieval half of RAG)",
+   "result": "Foundation for grounded, hallucination-resistant Q&A over documents",
+   "tech": "Python, LangChain, FAISS, sentence-transformers",
+   "pitch": "The retrieval layer of a RAG assistant — grounded, cited answers."
+  },
+  {
+   "name": "Aviation Sentiment (NLP)",
+   "dataset": "Twitter US Airline Sentiment — 14,640 real tweets",
+   "problem": "Classify airline feedback by sentiment to route it",
+   "method": "Bag-of-Words + Logistic Regression (GridSearchCV) vs Word2Vec; custom transformers",
+   "numbers": "80.4% accuracy / 0.74 macro-F1 (BoW beat Word2Vec's 70.8%)",
+   "result": "Auto-route negative tweets to an escalation queue",
+   "tech": "Python, scikit-learn, gensim, NLTK",
+   "pitch": "An 80.4% sentiment classifier — BoW beat Word2Vec on short noisy tweets."
+  },
+  {
+   "name": "E-Commerce Recommender",
+   "dataset": "UCI Online Retail II — 805k transactions",
+   "problem": "\"Customers who bought this also bought…\" recommendations",
+   "method": "Item-based collaborative filtering; cosine similarity; temporal hold-out eval",
+   "numbers": "precision@10 0.058 (~1.5× popularity) · 35% hit-rate",
+   "result": "Cross-sell suggestions, evaluated honestly vs a popularity baseline",
+   "tech": "Python, scikit-learn, SciPy",
+   "pitch": "An item-based recommender beating popularity 1.5× on precision@10."
+  },
+  {
+   "name": "Content Engagement",
+   "dataset": "UCI Online News Popularity — 39,644 articles",
+   "problem": "Predict whether an article beats the median share count",
+   "method": "XGBoost vs LogReg/RF; SHAP drivers",
+   "numbers": "ROC-AUC 0.74 (5-fold CV 0.740)",
+   "result": "SHAP surfaces the editorial levers — keyword strength, topic, timing",
+   "tech": "Python, XGBoost, SHAP",
+   "pitch": "Predicts article shareability at 0.74 ROC-AUC and explains the drivers."
+  }
+ ],
+ "concepts": [
+  {
+   "section": "Core Supervised Models",
+   "topic": "Linear Regression",
+   "line": "Predicts a continuous number as a weighted sum of the inputs (a best-fit line/plane).",
+   "how": "Finds coefficients that minimise the sum of squared errors (least squares). Each coefficient = the expected change in the target for a one-unit change in that feature, holding others fixed. Assumes a roughly linear, additive relationship.",
+   "mine": "I used it as the BASELINE for my CLV model. It failed badly (R² = −118) because customer spend is heavily right-skewed with a few 'whale' customers — squared error is dominated by them. That failure is why I moved to a tree model on a log target.",
+   "followups": "Assumptions? What breaks it? Difference from logistic? Why square the errors? What is R²?"
+  },
+  {
+   "section": "Core Supervised Models",
+   "topic": "Logistic Regression",
+   "line": "Linear regression's classifier cousin — predicts the PROBABILITY of a class (0–1).",
+   "how": "Puts a linear combination of features through a sigmoid so the output is a probability; trained by maximising likelihood (log-loss). Coefficients are log-odds — sign and size tell you direction and strength of each driver. Very interpretable.",
+   "mine": "My churn model. Logistic Regression hit 0.84 ROC-AUC and, crucially, its coefficients ARE the churn drivers (two-year contracts protect; fibre-optic + electronic-check raise churn). I chose it over XGBoost for equal AUC + full transparency.",
+   "followups": "Why sigmoid? What is log-odds? L1 vs L2 here? How do you read a coefficient? Linear vs logistic?"
+  },
+  {
+   "section": "Core Supervised Models",
+   "topic": "Decision Tree",
+   "line": "A flowchart of yes/no questions on features that ends in a prediction.",
+   "how": "At each node it picks the split that best separates the data — for classification by reducing Gini impurity / entropy, for regression by reducing variance. Easy to read but a single deep tree overfits (memorises the training data).",
+   "mine": "Trees are the building block of the Random Forest / Gradient Boosting models I used for churn, CLV and content engagement. I know why one tree alone overfits and why we ensemble them.",
+   "followups": "Gini vs entropy? How does it split? Why do trees overfit? How do you stop it (max depth, min samples)?"
+  },
+  {
+   "section": "Core Supervised Models",
+   "topic": "Random Forest",
+   "line": "Hundreds of decision trees that vote — the 'wisdom of the crowd' of trees.",
+   "how": "Each tree is trained on a random bootstrap sample of rows AND a random subset of features (bagging + feature randomness). Averaging many decorrelated trees cancels out their individual overfitting, giving a robust, low-variance model. Handles non-linearity with little tuning.",
+   "mine": "I used Random Forest as one of the compared models in churn and content engagement, and read feature importances from it.",
+   "followups": "How is it different from one tree? What is bagging? Why random features? RF vs boosting? Does it overfit?"
+  },
+  {
+   "section": "Core Supervised Models",
+   "topic": "Gradient Boosting / XGBoost",
+   "line": "Trees built one after another, each fixing the previous ones' mistakes.",
+   "how": "Sequential ('boosting'): each new small tree is fit to the residual errors of the current ensemble, added with a learning rate. XGBoost is a fast, regularised implementation with tricks (shrinkage, column subsampling, handling missing values). Usually the strongest model on tabular data.",
+   "mine": "My main model for CLV (test R² 0.69, MAE £600) and content engagement (ROC-AUC 0.74). I tuned n_estimators, learning_rate, max_depth, subsample, colsample_bytree, and used scale_pos_weight for imbalance in churn.",
+   "followups": "Boosting vs bagging? What's the learning rate? Why can it overfit? Key hyperparameters? Why XGBoost over RF?"
+  },
+  {
+   "section": "Model Behaviour & Validation",
+   "topic": "Overfitting vs Underfitting",
+   "line": "Overfit = memorised the training data, fails on new data. Underfit = too simple to capture the pattern.",
+   "how": "Overfitting = low training error but high test error (high variance). Underfitting = high error everywhere (high bias). You detect it by comparing train vs validation performance and fix it with more data, regularisation, simpler models, or (for trees) depth limits.",
+   "mine": "I guard against it with cross-validation and held-out test sets in every project, and I report the honest gap (e.g., my CLV single-split R² 0.69 vs cross-validated 0.35 — I flag that the split was flattering).",
+   "followups": "How do you detect it? How do you fix each? What's the train/val gap telling you?"
+  },
+  {
+   "section": "Model Behaviour & Validation",
+   "topic": "Bias–Variance Tradeoff",
+   "line": "The balance between a model being too simple (bias) and too sensitive (variance).",
+   "how": "High-bias models miss real patterns (underfit); high-variance models fit noise (overfit). Total error = bias² + variance + irreducible noise. More complexity lowers bias but raises variance — you tune to the sweet spot, often via cross-validation.",
+   "mine": "It's the mental model behind every 'baseline first, then ensemble' choice I make — start simple (logistic/linear), add complexity only if validation improves.",
+   "followups": "Draw the curve. Which models are high-bias / high-variance? How does regularisation move you along it?"
+  },
+  {
+   "section": "Model Behaviour & Validation",
+   "topic": "Regularisation (L1 / L2)",
+   "line": "Penalising big coefficients so the model stays simple and generalises.",
+   "how": "Adds a penalty on coefficient size to the loss. L2 (Ridge) shrinks all coefficients smoothly; L1 (Lasso) can shrink some to exactly zero, doing feature selection. Controlled by a strength parameter (C in scikit-learn is the inverse).",
+   "mine": "I tuned L1 vs L2 penalty and C in the logistic-regression / GridSearchCV stage of my Aviation NLP and churn work.",
+   "followups": "L1 vs L2 difference? When does L1 zero out features? What does C control? Why regularise at all?"
+  },
+  {
+   "section": "Model Behaviour & Validation",
+   "topic": "Train / Validation / Test split",
+   "line": "Split data so you train, tune, and honestly test on separate parts.",
+   "how": "Train = fit the model; Validation = tune hyperparameters / choose models; Test = a final untouched check of real-world performance. You never tune on the test set or it stops being honest.",
+   "mine": "I use an 80/20 (or 90/10) split plus cross-validation on the training part. For time-based problems (CLV) I split by TIME, not randomly.",
+   "followups": "Why three sets? Why not tune on test? What size splits? Stratified split — why?"
+  },
+  {
+   "section": "Model Behaviour & Validation",
+   "topic": "Cross-Validation (k-fold)",
+   "line": "Rotate which slice is the validation set so every row gets used for testing once.",
+   "how": "k-fold splits data into k parts, trains on k−1 and validates on the held-out fold, repeats k times, averages the score. Gives a more stable, less lucky estimate than a single split. Use STRATIFIED k-fold for imbalanced classes.",
+   "mine": "I report 5-fold CV everywhere — e.g., churn ROC-AUC 0.845 ± 0.013 (stable), and I use CV to show my CLV single-split score was optimistic.",
+   "followups": "Why CV over one split? What is stratified k-fold? Leakage inside CV? How to pick k?"
+  },
+  {
+   "section": "Model Behaviour & Validation",
+   "topic": "Data Leakage",
+   "line": "When information the model shouldn't have at prediction time sneaks into training — inflating scores.",
+   "how": "Classic causes: scaling/encoding fit on the whole dataset before splitting, using future data to predict the past, or a feature that secretly contains the target. Results look great in testing then collapse in production.",
+   "mine": "Biggest example: my CLV model uses a LEAKAGE-SAFE TIME SPLIT — features only from the observation window, target from a disjoint future window. In churn I scale INSIDE the split, not before it.",
+   "followups": "Give an example. How do you prevent it? Why is a random split wrong for time data? How would you catch it?"
+  },
+  {
+   "section": "Model Behaviour & Validation",
+   "topic": "Class Imbalance (SMOTE, class weights, threshold)",
+   "line": "When one class is rare, models get lazy and just predict the majority.",
+   "how": "Fixes: (1) class weights / scale_pos_weight to make errors on the rare class 'cost more'; (2) SMOTE to synthesise minority examples; (3) move the decision threshold; and always judge on recall / ROC-AUC / PR-AUC, not accuracy.",
+   "mine": "Churn is 26.5% positive — I used class_weight='balanced' / scale_pos_weight and optimised recall. My content-engagement viral class was rarer; I discussed the precision/recall trade-off honestly.",
+   "followups": "What is SMOTE and its risk? Weights vs resampling? Why not accuracy? How do you pick a threshold?"
+  },
+  {
+   "section": "Evaluation Metrics",
+   "topic": "Confusion Matrix",
+   "line": "The 2×2 table of correct/incorrect predictions per class (TP, FP, TN, FN).",
+   "how": "Everything else is derived from it. TP = correctly flagged positives; FP = false alarms; FN = missed positives; TN = correct negatives. Which error matters more depends on the business.",
+   "mine": "I use it to explain WHY I optimise recall for churn — a false negative (a churner we miss) costs a customer; a false positive (a needless retention offer) is cheap.",
+   "followups": "Define each cell. Which error is worse here and why?"
+  },
+  {
+   "section": "Evaluation Metrics",
+   "topic": "Precision / Recall / F1",
+   "line": "Precision = of those I flagged, how many were right. Recall = of all true positives, how many I caught. F1 = their balance.",
+   "how": "Precision = TP/(TP+FP); Recall = TP/(TP+FN); F1 = harmonic mean (punishes imbalance between them). Use recall when misses are costly (churn, disease), precision when false alarms are costly (spam blocking).",
+   "mine": "For churn I prioritise RECALL (catch churners) — 0.78 recall; for the rare viral class I flagged the precision/recall trade-off explicitly.",
+   "followups": "When precision > recall? Why harmonic mean for F1? Macro vs weighted F1?"
+  },
+  {
+   "section": "Evaluation Metrics",
+   "topic": "ROC-AUC & PR-AUC",
+   "line": "ROC-AUC = how well the model RANKS positives above negatives, across all thresholds (0.5 = random, 1 = perfect).",
+   "how": "ROC plots true-positive vs false-positive rate as you sweep the threshold; AUC is the area under it and is threshold-independent. PR-AUC (precision–recall) is more informative when positives are rare.",
+   "mine": "My churn model: ROC-AUC 0.842 (CV 0.845). I lead with ROC-AUC because it's threshold-free and I report PR-AUC too since churn is imbalanced.",
+   "followups": "What does 0.5 mean? ROC vs PR-AUC — when to prefer PR? Is AUC affected by imbalance?"
+  },
+  {
+   "section": "Evaluation Metrics",
+   "topic": "The 'Accuracy Trap'",
+   "line": "On imbalanced data, accuracy can be high AND useless.",
+   "how": "If 73.5% of customers don't churn, a model that predicts 'nobody churns' is 73.5% accurate and catches zero churners. Accuracy hides this — recall, ROC-AUC and PR-AUC don't.",
+   "mine": "This is my signature talking point from the churn project — I deliberately optimised recall/ROC-AUC over accuracy and can explain exactly why.",
+   "followups": "So what should you optimise? What's the majority-class baseline? How do you explain this to a manager?"
+  },
+  {
+   "section": "Evaluation Metrics",
+   "topic": "Regression metrics (MAE, RMSE, R²)",
+   "line": "MAE = average error in the unit; RMSE = like MAE but punishes big misses; R² = fraction of variance explained.",
+   "how": "RMSE > MAE when a few large errors dominate (it squares them). R² of 1 = perfect, 0 = no better than the mean, negative = worse than the mean. On skewed targets R² is unstable across splits.",
+   "mine": "For CLV I report MAE (£600) and revenue-capture as the robust headline, and I'm open that R² was inflated by whale customers — MAE and decile-capture are more trustworthy.",
+   "followups": "MAE vs RMSE — when each? What does negative R² mean? Why unstable on skewed data?"
+  },
+  {
+   "section": "Interpretability & Unsupervised",
+   "topic": "SHAP / Feature Importance",
+   "line": "SHAP tells you HOW MUCH and IN WHICH DIRECTION each feature pushed a specific prediction.",
+   "how": "SHAP uses game theory (Shapley values) to fairly attribute a prediction across features — giving both global importance and per-customer explanations. More reliable than raw tree 'feature_importance', which can be biased toward high-cardinality features.",
+   "mine": "I use SHAP in CLV, churn and content engagement to turn a black-box score into 'these behaviours drive value/churn/shares' — the part stakeholders remember and act on.",
+   "followups": "SHAP vs feature_importance? Global vs local explanation? Why do stakeholders need it?"
+  },
+  {
+   "section": "Interpretability & Unsupervised",
+   "topic": "PCA (Principal Component Analysis)",
+   "line": "Compresses many correlated features into a few new axes that keep most of the variation.",
+   "how": "Finds orthogonal directions (principal components) ordered by how much variance they explain, letting you reduce dimensions or de-correlate. It's unsupervised — it ignores the target.",
+   "mine": "In my Big Five project, PCA on the 50 survey items showed the variance drop-off ('elbow') at exactly FIVE components — data-driven proof of the five-factor personality structure.",
+   "followups": "What does a component represent? How many to keep (elbow / explained variance)? PCA vs feature selection?"
+  },
+  {
+   "section": "Interpretability & Unsupervised",
+   "topic": "K-Means Clustering",
+   "line": "Groups rows into k clusters by similarity — unsupervised segmentation.",
+   "how": "Iteratively assigns points to the nearest cluster centre, then moves centres to the mean of their points, until stable. You pick k (elbow / silhouette). Sensitive to scale, so you standardise first.",
+   "mine": "In Big Five I segmented respondents into four behavioural personality types with K-Means — and honestly noted the modest silhouette scores mean personality is dimensional, not neatly clustered.",
+   "followups": "How do you choose k? Why standardise first? What is a silhouette score? Limitations of k-means?"
+  },
+  {
+   "section": "NLP & Generative AI",
+   "topic": "Bag-of-Words / TF-IDF",
+   "line": "Turn text into numbers by counting words (BoW) or weighting them by rarity (TF-IDF).",
+   "how": "BoW = a vector of word counts; it ignores order. TF-IDF up-weights words frequent in THIS document but rare across ALL documents, so distinctive words matter more. Simple, fast, strong baselines for text classification.",
+   "mine": "My Aviation sentiment classifier used CountVectorizer (BoW) + n-grams and beat a Word2Vec model (80.4% vs 70.8%) — short noisy tweets favour n-gram structure over small-corpus embeddings.",
+   "followups": "BoW vs TF-IDF? What are n-grams? Why did BoW beat Word2Vec for you? Downsides of BoW?"
+  },
+  {
+   "section": "NLP & Generative AI",
+   "topic": "Word2Vec / Embeddings",
+   "line": "Represent each word (or sentence) as a dense vector where similar meanings sit close together.",
+   "how": "Word2Vec learns vectors so words in similar contexts are near each other ('king' − 'man' + 'woman' ≈ 'queen'). Modern sentence embeddings (e.g., MiniLM) encode whole sentences for semantic search.",
+   "mine": "I compared Word2Vec against BoW in Aviation, and used sentence-transformer embeddings (all-MiniLM-L6-v2) as the backbone of my RAG assistant.",
+   "followups": "What is an embedding? Why do similar words cluster? Word vs sentence embeddings? Cosine similarity?"
+  },
+  {
+   "section": "NLP & Generative AI",
+   "topic": "LLMs & Prompt Engineering",
+   "line": "Large Language Models predict the next token; prompting steers them to a useful output.",
+   "how": "Trained on huge text corpora to generate/understand language. They can hallucinate (state false things confidently), so for factual tasks you ground them with retrieved context (RAG) rather than trusting memory.",
+   "mine": "At Yves I apply LLMs to generate summaries/recommendations and EVALUATE the outputs against quality criteria to refine prompts — treating prompting as an experiment, not guesswork.",
+   "followups": "What is a token? What is hallucination? How do you reduce it? Zero-shot vs few-shot prompting?"
+  },
+  {
+   "section": "NLP & Generative AI",
+   "topic": "RAG (Retrieval-Augmented Generation)",
+   "line": "Give the LLM the right documents to read before it answers, so answers are grounded and cited.",
+   "how": "Pipeline: chunk documents → embed chunks → store in a vector database → embed the user's question → retrieve the closest chunks (semantic search) → feed them to the LLM as context. Cuts hallucination and lets the model use private/up-to-date data.",
+   "mine": "I built the RETRIEVAL layer of a RAG assistant — chunking, MiniLM embeddings, a FAISS vector store, cosine-similarity search returning cited source passages. I can explain exactly what the generation step would add.",
+   "followups": "Why RAG over fine-tuning? What is a vector DB? What is chunking / overlap? How does it reduce hallucination?"
+  },
+  {
+   "section": "NLP & Generative AI",
+   "topic": "Vector Search / FAISS / Cosine Similarity",
+   "line": "Find the most semantically similar items by comparing their vectors.",
+   "how": "Cosine similarity measures the angle between two vectors (1 = same direction/meaning, 0 = unrelated) — robust to length. FAISS is a library that indexes millions of vectors for fast nearest-neighbour search.",
+   "mine": "The core of both my RAG assistant (FAISS over document chunks) and my recommender (item–item cosine similarity over a user–item matrix).",
+   "followups": "Why cosine not Euclidean? What does FAISS do? How is this like a recommender?"
+  },
+  {
+   "section": "NLP & Generative AI",
+   "topic": "Recommender Systems (Collaborative Filtering)",
+   "line": "Recommend items by learning from what similar users/items were bought together.",
+   "how": "Item-based collaborative filtering builds a user×item matrix and recommends items most similar (co-purchased) to what a user already has. Evaluated OFFLINE with precision@k / recall@k on a held-out future period, vs a popularity baseline.",
+   "mine": "My e-commerce recommender: item-based CF on 805k real transactions, beating the popularity baseline ~1.5× on precision@10 (35% hit-rate) with a proper temporal hold-out.",
+   "followups": "Content vs collaborative filtering? Cold-start problem? Why compare to popularity? precision@k?"
+  },
+  {
+   "section": "Statistics",
+   "topic": "Hypothesis Testing & p-value",
+   "line": "A structured way to decide if a result is real or just chance.",
+   "how": "State a null hypothesis (no effect), compute a test statistic, and get a p-value = probability of seeing data this extreme IF the null were true. p < 0.05 → reject the null. p-value is NOT the probability the hypothesis is true, and significance ≠ importance.",
+   "mine": "Grounded in my Psychology degree (behavioural statistics, quantitative methods) — I'm comfortable framing questions as testable hypotheses.",
+   "followups": "What does p<0.05 really mean? Type I vs Type II error? What's a common misinterpretation?"
+  },
+  {
+   "section": "Statistics",
+   "topic": "A/B Testing",
+   "line": "A controlled experiment: split users into A and B, change one thing, measure the difference.",
+   "how": "Randomise users to control/variant, define one primary metric up front, run until you have enough power (sample size), then test whether the difference is statistically significant. Watch for peeking, novelty effects and multiple comparisons.",
+   "mine": "It's the experimentation mindset I bring to AI features at Yves — change one thing, measure against a criterion, iterate. Ties to my A/B/experimentation skill line.",
+   "followups": "How do you size a test? What is statistical power? What can invalidate a test? One-tailed vs two-tailed?"
+  },
+  {
+   "section": "Statistics",
+   "topic": "Correlation vs Causation",
+   "line": "Two things moving together doesn't mean one causes the other.",
+   "how": "Correlation can come from a hidden common cause (confounder), reverse causation, or coincidence. To claim causation you need an experiment (A/B) or careful causal inference, not just observational correlation.",
+   "mine": "I'm deliberate about this — e.g., SHAP shows ASSOCIATION with churn, not proof of cause; a retention experiment would be needed to confirm a lever works.",
+   "followups": "Give an example of a confounder. How would you establish causation? Why does this matter for stakeholders?"
+  },
+  {
+   "section": "PROGRAMMING, DATA & MLOps",
+   "topic": "Python / pandas",
+   "line": "Python is my main language; pandas is the tool for wrangling tabular data.",
+   "how": "Key pandas moves: filtering, groupby-aggregate, merge/join, pivot, apply, handling missing values, and datetime operations. NumPy underneath for fast vectorised maths. scikit-learn for the modelling API (fit/transform/predict, Pipelines).",
+   "mine": "Every project in my portfolio is built in Python — pandas for cleaning/feature engineering, scikit-learn Pipelines and custom transformers (e.g., my Aviation TextCounts/CleanText classes), XGBoost, SHAP.",
+   "followups": "How do you merge two DataFrames? groupby example? Handle missing values? What's a scikit-learn Pipeline?"
+  },
+  {
+   "section": "PROGRAMMING, DATA & MLOps",
+   "topic": "SQL",
+   "line": "The language for querying relational databases — a core analyst skill.",
+   "how": "Core: SELECT/WHERE/GROUP BY/HAVING/ORDER BY; JOINs (INNER keeps matches, LEFT keeps all of the left table); aggregate functions; subqueries and CTEs (WITH); and window functions (ROW_NUMBER, RANK, running totals) for per-group analytics without collapsing rows.",
+   "mine": "I used SQL for data extraction and automated reporting in my Data Analyst role at Plan-Net, and list PostgreSQL/BigQuery/Snowflake.",
+   "followups": "INNER vs LEFT JOIN? What's a window function? GROUP BY vs PARTITION BY? Find the 2nd highest salary? WHERE vs HAVING?"
+  },
+  {
+   "section": "PROGRAMMING, DATA & MLOps",
+   "topic": "ETL / Data Pipelines",
+   "line": "Extract data from sources, Transform/clean it, Load it somewhere usable.",
+   "how": "The plumbing that turns raw messy data into analysis-ready tables — extraction, cleaning, joining, aggregating, and scheduling it to run reliably. Data quality checks matter as much as the transforms.",
+   "mine": "I built and maintained ETL workflows at Plan-Net to improve data quality and reporting reliability, and design clean data prep in every project (e.g., the Telco/Online-Retail cleaning steps).",
+   "followups": "What does ETL vs ELT mean? How do you ensure data quality? What tools (dbt, Airflow)?"
+  },
+  {
+   "section": "PROGRAMMING, DATA & MLOps",
+   "topic": "Docker, Cloud (AWS/GCP), MLflow, CI/CD",
+   "line": "The tools that take a model from a notebook to something that runs reliably in production.",
+   "how": "Docker packages code + dependencies into a portable container so it runs the same everywhere. AWS/GCP host it. MLflow tracks experiments/versions models. CI/CD (GitHub Actions) automatically tests and deploys on each change.",
+   "mine": "In my contract ML-engineer work I deployed models with Docker on AWS/GCP and automated testing/versioning via GitHub Actions and MLflow.",
+   "followups": "What problem does Docker solve? Container vs VM? What is CI/CD? Why version models with MLflow?"
+  },
+  {
+   "section": "PROGRAMMING, DATA & MLOps",
+   "topic": "Git / GitHub",
+   "line": "Version control — track changes, collaborate, and keep a clean history.",
+   "how": "Commit = a snapshot; branch = a parallel line of work; pull request = propose merging a branch after review. Good hygiene: small commits, clear messages, feature branches.",
+   "mine": "My whole portfolio lives on GitHub with clean structure and history, plus a live GitHub Pages dashboard — I'm comfortable with everyday Git.",
+   "followups": "What's a branch/merge/PR? How do you resolve a conflict? What makes a good commit?"
+  }
+ ],
+ "tech": [
+  {
+   "q": "Walk me through a machine-learning project end to end.",
+   "a": "I start with the DECISION the business needs, then the target and the metric that reflects it. Example — churn: I cleaned 7,043 real Telco records (fixed the text TotalCharges column, encoded the target), did EDA, one-hot encoded and scaled inside the split to avoid leakage, handled the 26.5% imbalance with class weights, compared Logistic Regression / Random Forest / XGBoost with 5-fold CV, judged on recall and ROC-AUC (0.84) not accuracy, explained drivers with SHAP, and shipped a live dashboard so a retention team could act. I finish by stating the value in business terms."
+  },
+  {
+   "q": "What's the difference between supervised and unsupervised learning?",
+   "a": "Supervised = you have labelled targets and learn to predict them (my churn, CLV, sentiment models). Unsupervised = no labels, you find structure — clustering or dimensionality reduction (my Big Five PCA + K-Means segmentation)."
+  },
+  {
+   "q": "Explain the bias–variance tradeoff.",
+   "a": "Bias is error from being too simple (underfitting); variance is error from being too sensitive to the training data (overfitting). More complexity lowers bias but raises variance — I tune to the sweet spot with cross-validation, and I always start with a simple baseline before adding complexity."
+  },
+  {
+   "q": "How do you handle an imbalanced dataset?",
+   "a": "First I stop trusting accuracy and judge on recall / ROC-AUC / PR-AUC. Then I use class weights or scale_pos_weight so the rare class costs more, or SMOTE to synthesise minority examples, and I tune the decision threshold to the business cost of false negatives vs false positives. Churn was 26.5% positive — I used balanced weights and optimised recall."
+  },
+  {
+   "q": "What is data leakage and how do you prevent it?",
+   "a": "Leakage is when the model sees information at training time that it wouldn't have at prediction time, so scores look great then collapse live. I prevent it by fitting scalers/encoders INSIDE the training split, never using future data to predict the past, and checking no feature secretly encodes the target. My CLV model uses a strict time split — features from the past window, target from a disjoint future window."
+  },
+  {
+   "q": "Why did you optimise recall and ROC-AUC instead of accuracy for churn?",
+   "a": "Because 73.5% of customers don't churn — a model predicting 'nobody churns' is 73.5% accurate and useless. The costly error is a false negative (missing a churner and losing a customer), so I optimise recall to catch them, and ROC-AUC because it's threshold-independent. It's a deliberate choice driven by the business cost of each error."
+  },
+  {
+   "q": "Random Forest vs Gradient Boosting — when would you use each?",
+   "a": "Both are tree ensembles. Random Forest builds many independent trees in parallel and averages them (bagging) — robust and hard to overfit, great as a strong default. Gradient Boosting builds trees sequentially, each correcting the last's errors — usually higher accuracy but more tuning and easier to overfit. I compare both and often land on XGBoost for tabular problems."
+  },
+  {
+   "q": "Explain ROC-AUC to a non-technical stakeholder.",
+   "a": "It measures how well the model RANKS risky customers above safe ones. 1.0 is perfect ranking, 0.5 is a coin flip. Mine is 0.84, which means if I pick a real churner and a non-churner at random, the model scores the churner higher about 84% of the time — good enough to prioritise who to contact."
+  },
+  {
+   "q": "What's the difference between L1 and L2 regularisation?",
+   "a": "Both penalise large coefficients to prevent overfitting. L2 (Ridge) shrinks all coefficients smoothly; L1 (Lasso) can push some to exactly zero, so it also does feature selection. In scikit-learn the strength is set by C (smaller C = stronger regularisation)."
+  },
+  {
+   "q": "How do you decide how many clusters (k) for K-Means?",
+   "a": "The elbow method — plot within-cluster variance against k and look for where it stops dropping sharply — and the silhouette score for cluster quality. But I also sanity-check whether the clusters are interpretable. In Big Five, the segments were only modestly separated, which I reported honestly as evidence that personality is dimensional."
+  },
+  {
+   "q": "What is SHAP and why use it?",
+   "a": "SHAP fairly attributes each prediction across the features using Shapley values from game theory, giving both global importance and per-row explanations. I use it to turn a black-box score into an actionable story — 'these behaviours drive churn/value' — which is what makes stakeholders trust and act on the model. It's more reliable than raw tree feature-importance."
+  },
+  {
+   "q": "Explain RAG and why it's better than just asking an LLM.",
+   "a": "A plain LLM answers from memory and can hallucinate. RAG retrieves the relevant documents first — chunk, embed, store in a vector DB, semantically search the question, feed the top chunks to the model — so answers are grounded in real, current, citable sources. I built the retrieval layer with MiniLM embeddings and FAISS."
+  },
+  {
+   "q": "SQL: what's the difference between INNER JOIN and LEFT JOIN?",
+   "a": "INNER JOIN returns only rows with a match in both tables. LEFT JOIN returns every row from the left table and fills NULLs where the right table has no match — useful when you want all customers even if some have no orders."
+  },
+  {
+   "q": "SQL: what's a window function?",
+   "a": "It computes across a set of rows RELATED to the current row without collapsing them — e.g., ROW_NUMBER/RANK, running totals, or a per-group average via OVER(PARTITION BY ...). Unlike GROUP BY, it keeps every row, so you can rank customers within each region while still seeing each customer."
+  },
+  {
+   "q": "How would you explain a model result to a non-technical manager?",
+   "a": "I skip the metric and lead with the decision: 'Target the highest-risk 20% of customers and you'll reach about half of everyone who's going to leave.' Then I back it with one number and the top driver. My whole approach is built around that translation — a model is only useful if someone can act on it."
+  },
+  {
+   "q": "What would you do first with a new, messy dataset?",
+   "a": "Understand the business question, then profile the data: shape, types, missing values, duplicates, outliers, and target balance. I fix issues transparently (like the 11 text-blank TotalCharges = tenure-0 customers → £0), do EDA to find where the signal is, THEN model. Cleaning and understanding come before any algorithm."
+  },
+  {
+   "q": "What's the difference between correlation and causation?",
+   "a": "Correlation means two things move together; causation means one drives the other. A correlation can be a confounder, reverse causation, or coincidence. To prove causation you need an experiment (A/B test) or causal inference — I'm careful to call SHAP drivers 'associations', not proven causes."
+  },
+  {
+   "q": "How do you prevent overfitting?",
+   "a": "Cross-validation to detect it, then: simpler models, regularisation (L1/L2), tree depth limits and subsampling for boosting, more/cleaner data, and early stopping. I always compare train vs validation performance and report the gap honestly."
+  }
+ ],
+ "stories": [
+  {
+   "q": "A time a project went wrong / you failed",
+   "rephrase": "\"Sure — you'd like a time something didn't work first time. My clearest example is the first model on my customer-lifetime-value project.\"",
+   "s": "On my CLV project, my very first model was a linear regression.",
+   "t": "I needed a working model to predict each customer's next 6-month spend.",
+   "a": "It scored R² of −118. Rather than move on, I diagnosed WHY — the target was heavily right-skewed with a few 'whale' customers dominating the squared error. I switched to a tree-based model on a log-transformed target and changed the success metric to MAE and revenue-capture.",
+   "r": "The final model concentrated ~63% of future revenue in its top predicted 10% of customers, at an MAE of about £600.",
+   "i": "That reframing turned a dead end into the strongest project in my portfolio and a directly usable targeting list for marketing.",
+   "p": "I learned that diagnosing WHY a model fails, and picking a metric that matches the business, beats reaching for a fancier algorithm."
+  },
+  {
+   "q": "A difficult or unpopular decision you defended",
+   "rephrase": "\"Happy to — a decision I had to stand behind. On my churn project it was choosing what to actually optimise.\"",
+   "s": "The obvious metric was accuracy, and 74% sounds impressive.",
+   "t": "I had to decide what to optimise and justify it if challenged.",
+   "a": "I showed that 73.5% of customers don't churn, so a 'nobody churns' model scores 73.5% and catches nobody. I optimised recall and ROC-AUC instead, and prepared a plain-English explanation for anyone who pushed back.",
+   "r": "The model reached 0.84 ROC-AUC and 0.78 recall, and the framing 'target the top 20% risk to reach half of all churners' made the value obvious.",
+   "i": "It moved the conversation from a vanity metric to a real retention decision the business could act on.",
+   "p": "The metric you choose IS the decision — I now set the metric from the business cost of each error before I model."
+  },
+  {
+   "q": "A time you took initiative / went beyond the brief",
+   "rephrase": "\"Sure — a time I went past what was asked. After finishing my churn model I built something nobody requested.\"",
+   "s": "I'd built a churn model that predicted risk and explained the drivers.",
+   "t": "The brief was just the model, but a static model isn't usable by a retention team.",
+   "a": "On my own I built a live, interactive dashboard on top of it — cross-filtering 7,043 customers with KPIs like churn rate and monthly revenue at risk, hand-built in SVG, and hosted publicly.",
+   "r": "A non-technical team could operate it directly, and it's now the standout, clickable piece of my portfolio.",
+   "i": "It showed me that shipping the last mile — making a model usable — often creates more value than a marginally better model.",
+   "p": "I now design every project toward the decision and the user, not just the metric."
+  },
+  {
+   "q": "A time you learned something new quickly",
+   "rephrase": "\"Of course — a time I got up to speed fast. My retrieval-augmented AI project is a good one.\"",
+   "s": "For my RAG project I'd never built a retrieval pipeline before.",
+   "t": "I wanted a working semantic-search assistant over documents.",
+   "a": "I taught myself LangChain, sentence-transformer embeddings and the FAISS vector store from the documentation, and built the full pipeline — chunking, embedding, indexing, and cosine-similarity retrieval that returns cited passages.",
+   "r": "I shipped a working retrieval layer and can explain exactly how RAG reduces hallucination.",
+   "i": "It's the same fast self-teaching that let me move from Psychology into Data Science in the first place.",
+   "p": "I've learned I learn best by building the smallest working end-to-end version, then deepening it."
+  },
+  {
+   "q": "A time you worked with messy or ambiguous data",
+   "rephrase": "\"Sure — a time the data itself was the hard part. Both my churn and retail projects had real messiness.\"",
+   "s": "My churn data stored charges as text with 11 blanks; my retail data had 243k missing customer IDs and cancellation rows.",
+   "t": "I needed clean, trustworthy, leakage-free inputs before any modelling.",
+   "a": "I investigated rather than blindly dropping rows — the 11 blanks were tenure-0 new customers, so £0 was correct; I removed cancellations and returns explicitly, and scaled and encoded INSIDE the training split to avoid leakage.",
+   "r": "The models were honest and reproducible, and I could defend every cleaning decision.",
+   "i": "That discipline is what makes results credible under scrutiny — exactly what interviewers probe.",
+   "p": "I treat data cleaning as a set of decisions to justify, not chores to rush."
+  },
+  {
+   "q": "Explaining technical work to a non-technical audience",
+   "rephrase": "\"Happy to — translating technical work is something I do a lot, both at Plan-Net and across my projects.\"",
+   "s": "In my Data Analyst role I produced reports for business stakeholders, and I present model results across projects.",
+   "t": "Stakeholders needed a decision, not a metric.",
+   "a": "I lead with the action and one driver — 'target the top 20% highest-risk customers to reach about half of all churners' — and use simple visuals instead of jargon.",
+   "r": "Stakeholders could act on the insight without understanding the model internals.",
+   "i": "It consistently wins buy-in and turns analysis into actual decisions.",
+   "p": "My north star is that a model is only useful if someone can act on it."
+  },
+  {
+   "q": "A disagreement in a team and how you handled it",
+   "rephrase": "\"Sure — a time a team disagreed. On an MSc group project we split on which approach to take.\"",
+   "s": "During my MSc we worked on group data projects and disagreed on the modelling approach.",
+   "t": "We had to align on one direction under a deadline.",
+   "a": "Instead of arguing by opinion, I proposed we let evidence decide — quickly test both approaches on a validation set — and I made sure the quieter teammates' ideas were heard.",
+   "r": "We picked the stronger approach objectively and stayed aligned.",
+   "i": "It kept the team constructive and the decision defensible.",
+   "p": "I default to letting data settle disagreements — it depersonalises them."
+  },
+  {
+   "q": "Working under pressure / to a tight deadline",
+   "rephrase": "\"Of course — working to a tight deadline. My contract work ran on fixed client timelines.\"",
+   "s": "In my contract ML work I delivered analytics for clients on fixed timelines.",
+   "t": "I had to ship a reliable model and clear recommendations quickly.",
+   "a": "I scoped ruthlessly to the decision that mattered, built a solid baseline first so there was always something to ship, iterated from there, and communicated progress early.",
+   "r": "I delivered on time with a defensible model and actionable insights.",
+   "i": "Clients could act immediately, with no last-minute surprises.",
+   "p": "A shippable baseline early beats a perfect model late."
+  },
+  {
+   "q": "A time your attention to detail mattered",
+   "rephrase": "\"Sure — a time one small choice made or broke the result. That was the data split on my CLV project.\"",
+   "s": "Building CLV, it would have been easy to split the data randomly.",
+   "t": "I needed an honest estimate of future spend, not an inflated one.",
+   "a": "I spotted that a random split would leak future information into the past, so I engineered a strict TIME split — features from an observation window, target from a disjoint future window — and later flagged that even my single-split R² was optimistic versus cross-validation.",
+   "r": "The result was a leakage-free, trustworthy model.",
+   "i": "The honesty about its limits is exactly what makes it credible.",
+   "p": "I'd rather report a smaller honest number than a big misleading one."
+  },
+  {
+   "q": "A time you used feedback to improve something",
+   "rephrase": "\"Happy to — using feedback to improve. At Yves OS I iterate on AI-generated recommendations.\"",
+   "s": "At Yves OS I work on AI-generated recommendations for users.",
+   "t": "The first outputs weren't consistently high quality.",
+   "a": "I evaluated the LLM outputs against defined quality criteria and used user feedback and exploratory analysis to refine the prompts and workflow — treating it as an experiment rather than guessing.",
+   "r": "Recommendation relevance improved.",
+   "i": "It created a repeatable, evidence-based way to keep improving AI outputs.",
+   "p": "I treat prompt and AI work as experimentation — measure, learn, iterate."
+  },
+  {
+   "q": "Why data science? / What motivates you?",
+   "rephrase": "\"Sure — what got me into data science. It genuinely started with Psychology.\"",
+   "s": "I started in Psychology, studying why people make the decisions they do.",
+   "t": "I wanted to answer that at scale and turn it into real impact.",
+   "a": "I taught myself the data-science toolkit and built a portfolio applying it to real behavioural and business problems, always tying the model back to a decision.",
+   "r": "I now have a portfolio of real-data projects, each tied to an action a business can take.",
+   "i": "That psychology-plus-data angle is my genuine edge in behavioural and customer problems.",
+   "p": "I want to model not just what people will do, but why — and make it something a business can act on."
+  }
+ ],
+ "bank": [
+  {
+   "area": "ML",
+   "q": "How does a decision tree decide where to split?",
+   "a": "It picks the split that best separates the data — reducing Gini impurity/entropy for classification, or variance for regression — greedily at each node."
+  },
+  {
+   "area": "ML",
+   "q": "Random forest vs gradient boosting?",
+   "a": "RF = many independent trees averaged (bagging) — robust, hard to overfit. Boosting = trees built sequentially, each fixing the last's errors — higher accuracy, more tuning, easier to overfit. I compare both; XGBoost usually wins on tabular data."
+  },
+  {
+   "area": "ML",
+   "q": "What is bagging vs boosting?",
+   "a": "Bagging trains models in parallel on bootstrap samples and averages them (reduces variance). Boosting trains sequentially, each model focusing on prior errors (reduces bias)."
+  },
+  {
+   "area": "ML",
+   "q": "XGBoost — how it works + key hyperparameters?",
+   "a": "Sequential gradient boosting of regularised trees. Key knobs: n_estimators, learning_rate, max_depth, subsample, colsample_bytree, and scale_pos_weight for imbalance."
+  },
+  {
+   "area": "ML",
+   "q": "Bias–variance tradeoff?",
+   "a": "Bias = too simple (underfit); variance = too sensitive (overfit). More complexity lowers bias, raises variance — tune to the sweet spot with cross-validation."
+  },
+  {
+   "area": "ML",
+   "q": "How do you detect and prevent overfitting?",
+   "a": "Detect: train score >> validation score. Prevent: cross-validation, regularisation, simpler models, tree-depth limits/subsampling, more data, early stopping."
+  },
+  {
+   "area": "ML",
+   "q": "L1 vs L2 regularisation?",
+   "a": "Both penalise big coefficients. L2 (Ridge) shrinks all smoothly; L1 (Lasso) can zero some out, doing feature selection. In sklearn, smaller C = stronger."
+  },
+  {
+   "area": "ML",
+   "q": "What is gradient descent / learning rate?",
+   "a": "An optimiser that iteratively steps parameters downhill on the loss. The learning rate is the step size — too big overshoots, too small is slow."
+  },
+  {
+   "area": "ML",
+   "q": "Supervised vs unsupervised — your examples?",
+   "a": "Supervised (labels): my churn, CLV, sentiment models. Unsupervised (no labels): Big Five PCA + K-Means segmentation."
+  },
+  {
+   "area": "ML",
+   "q": "How do you handle missing data?",
+   "a": "Understand WHY it's missing first, then impute (mean/median/model) or flag it, or drop if trivial — e.g. my 11 tenure-0 TotalCharges blanks were genuinely £0."
+  },
+  {
+   "area": "ML",
+   "q": "How do you handle class imbalance?",
+   "a": "Judge on recall/ROC-AUC/PR-AUC not accuracy; use class weights or SMOTE; tune the threshold to the cost of each error. Churn was 26.5% — I used balanced weights."
+  },
+  {
+   "area": "ML",
+   "q": "What is data leakage? Example?",
+   "a": "Info at train time you wouldn't have at prediction time — inflates scores then fails live. I use a leakage-safe time split in CLV and scale inside the split in churn."
+  },
+  {
+   "area": "Eval",
+   "q": "Precision vs recall — when each?",
+   "a": "Precision = of those flagged, how many right; recall = of all true positives, how many caught. Recall when misses are costly (churn); precision when false alarms are costly (spam)."
+  },
+  {
+   "area": "Eval",
+   "q": "ROC-AUC and PR-AUC — when PR-AUC?",
+   "a": "ROC-AUC = how well you RANK positives above negatives, threshold-free (0.5 random, 1 perfect). Prefer PR-AUC when positives are rare."
+  },
+  {
+   "area": "Eval",
+   "q": "What does negative R² mean?",
+   "a": "The model is worse than just predicting the mean — mine hit −118 on CLV because outlier 'whales' dominated the squared error."
+  },
+  {
+   "area": "Eval",
+   "q": "MAE vs RMSE?",
+   "a": "MAE = average absolute error, robust. RMSE squares errors so it punishes big misses more. Use RMSE when large errors are especially bad."
+  },
+  {
+   "area": "Eval",
+   "q": "Why is accuracy bad for imbalanced data?",
+   "a": "A majority-class guess can score high and be useless — 73.5% 'nobody churns'. Use recall/ROC-AUC/PR-AUC instead."
+  },
+  {
+   "area": "Stats",
+   "q": "What is a p-value (and misinterpretation)?",
+   "a": "Probability of data this extreme IF the null hypothesis were true. It is NOT the probability the hypothesis is true, and significance ≠ importance."
+  },
+  {
+   "area": "Stats",
+   "q": "Type I vs Type II error?",
+   "a": "Type I = false positive (reject a true null); Type II = false negative (miss a real effect)."
+  },
+  {
+   "area": "Stats",
+   "q": "How would you design an A/B test?",
+   "a": "Randomise users to control/variant, one primary metric set up front, size for statistical power, run to completion (no peeking), then test significance."
+  },
+  {
+   "area": "Stats",
+   "q": "Correlation vs causation?",
+   "a": "Moving together ≠ one causing the other (confounders, reverse causation, chance). Prove causation with an experiment or causal inference — I call SHAP drivers associations, not causes."
+  },
+  {
+   "area": "Stats",
+   "q": "Central Limit Theorem (simply)?",
+   "a": "The average of many independent samples tends toward a normal distribution, whatever the underlying shape — which is why means are so useful."
+  },
+  {
+   "area": "SQL",
+   "q": "INNER vs LEFT JOIN?",
+   "a": "INNER keeps only matching rows in both tables; LEFT keeps all left-table rows, filling NULLs where the right has no match."
+  },
+  {
+   "area": "SQL",
+   "q": "GROUP BY vs window function?",
+   "a": "GROUP BY collapses rows into one per group; a window function (OVER/PARTITION BY) computes across related rows but KEEPS every row — e.g. rank within a group."
+  },
+  {
+   "area": "SQL",
+   "q": "2nd highest value / top-N per group?",
+   "a": "Use a window function: ROW_NUMBER()/RANK() OVER (PARTITION BY grp ORDER BY val DESC), then filter rn = 2 (or <= N)."
+  },
+  {
+   "area": "SQL",
+   "q": "WHERE vs HAVING?",
+   "a": "WHERE filters rows before aggregation; HAVING filters groups after aggregation."
+  },
+  {
+   "area": "SQL",
+   "q": "How to find duplicates?",
+   "a": "GROUP BY the key columns HAVING COUNT(*) > 1."
+  },
+  {
+   "area": "Python",
+   "q": "Merge two DataFrames?",
+   "a": "pd.merge(a, b, on='key', how='left'/'inner') — like a SQL join."
+  },
+  {
+   "area": "Python",
+   "q": "groupby-aggregate example?",
+   "a": "df.groupby('segment')['spend'].agg(['mean','sum','count'])."
+  },
+  {
+   "area": "Python",
+   "q": "What is a scikit-learn Pipeline?",
+   "a": "Chains preprocessing + model into one object so transforms are fit only on training data — prevents leakage and keeps code clean. I used custom transformers in a FeatureUnion in my NLP project."
+  },
+  {
+   "area": "NLP",
+   "q": "BoW vs TF-IDF vs embeddings?",
+   "a": "BoW = word counts (ignores order); TF-IDF = counts weighted by rarity; embeddings = dense vectors capturing meaning. BoW beat Word2Vec on my short noisy tweets."
+  },
+  {
+   "area": "NLP",
+   "q": "What is an embedding / cosine similarity?",
+   "a": "An embedding is a dense vector for a word/sentence where similar meanings sit close; cosine similarity measures the angle between vectors (1 = same meaning)."
+  },
+  {
+   "area": "AI",
+   "q": "Explain RAG. Why over fine-tuning?",
+   "a": "Retrieve relevant docs, feed them to the LLM as context so answers are grounded and cited. Cheaper than fine-tuning, uses current/private data, and reduces hallucination."
+  },
+  {
+   "area": "AI",
+   "q": "What is hallucination / how reduce it?",
+   "a": "When an LLM states false things confidently. Reduce with retrieval grounding (RAG), citations, and refusing to answer when nothing relevant is retrieved."
+  },
+  {
+   "area": "AI",
+   "q": "What is a vector database / FAISS?",
+   "a": "A store that indexes embeddings for fast nearest-neighbour (semantic) search — FAISS is the library I used in my RAG assistant."
+  },
+  {
+   "area": "Project",
+   "q": "Walk me through your CLV project.",
+   "a": "See Project Cheat-Sheet: UCI Online Retail II, 1.07M txns, leakage-safe time split, XGBoost, top 10% = 63% of future revenue."
+  },
+  {
+   "area": "Project",
+   "q": "Why did linear regression get R² −118?",
+   "a": "Heavy right-skewed target + a few whale customers dominate squared error. I switched to a tree model on a log target and changed the metric."
+  },
+  {
+   "area": "Project",
+   "q": "Why MAE/decile-capture over R²?",
+   "a": "On a heavy tail R² is unstable across splits and inflated by whales; MAE and revenue-capture are robust and business-meaningful."
+  },
+  {
+   "area": "Project",
+   "q": "Churn: why recall over accuracy? How act on it?",
+   "a": "73.5% don't churn so accuracy is a trap; a false negative loses a customer. Optimise recall/ROC-AUC (0.84); act by targeting the top 20% risk to reach ~50% of churners."
+  },
+  {
+   "area": "Project",
+   "q": "Big Five: how did you validate 5 factors?",
+   "a": "Within-trait item correlation 0.37 vs 0.01 across traits, and a PCA scree elbow at exactly five components — structure emerged from the data."
+  },
+  {
+   "area": "Project",
+   "q": "Recommender: how evaluate without labels?",
+   "a": "Temporal hold-out: build similarities on the past, score against customers' ACTUAL future purchases (precision@k / recall@k) vs a popularity baseline."
+  },
+  {
+   "area": "Project",
+   "q": "What would you improve given more time?",
+   "a": "Rolling-window validation and a probabilistic CLV benchmark; threshold/uplift modelling for churn; a generation step + real PDFs for RAG; deploy a Streamlit demo."
+  },
+  {
+   "area": "Behav",
+   "q": "Tell me about yourself.",
+   "a": "See 'My Pitch (About Me)' tab — 60-second script."
+  },
+  {
+   "area": "Behav",
+   "q": "A time you failed / a mistake.",
+   "a": "STAR tab: CLV linear-regression failure → diagnosed skew → tree+log → 63% revenue capture."
+  },
+  {
+   "area": "Behav",
+   "q": "A difficult decision you defended.",
+   "a": "STAR tab: the churn accuracy-trap — optimised recall/ROC-AUC over accuracy."
+  },
+  {
+   "area": "Behav",
+   "q": "A time you took initiative.",
+   "a": "STAR tab: built the live churn dashboard nobody asked for."
+  },
+  {
+   "area": "Behav",
+   "q": "A time you learned something fast.",
+   "a": "STAR tab: taught myself LangChain/FAISS to build the RAG retrieval layer."
+  },
+  {
+   "area": "Behav",
+   "q": "Messy/ambiguous data.",
+   "a": "STAR tab: text TotalCharges blanks + 243k missing IDs — investigated, justified every cleaning step."
+  },
+  {
+   "area": "Behav",
+   "q": "Explaining tech to non-technical people.",
+   "a": "STAR tab: 'target the top 20% to reach half your churners' + simple visuals."
+  },
+  {
+   "area": "Behav",
+   "q": "Team disagreement.",
+   "a": "STAR tab: MSc group split — let a validation test decide, heard quieter voices."
+  },
+  {
+   "area": "Behav",
+   "q": "Working under pressure.",
+   "a": "STAR tab: contract deadlines — ruthless scoping, baseline first, communicate early."
+  },
+  {
+   "area": "Behav",
+   "q": "Greatest strength / weakness.",
+   "a": "Strength: connecting technical + human (psychology × data). Weakness: over-polishing explanations — now I timebox and ship a baseline first."
+  },
+  {
+   "area": "Behav",
+   "q": "Why this company / role?",
+   "a": "Use the 'Why do you want to work here' answer on Application Answers — swap in one researched fact about them."
+  },
+  {
+   "area": "Behav",
+   "q": "Where in 3–5 years?",
+   "a": "Grow as an applied data scientist, deepen production/MLOps, specialise in behavioural/customer analytics, grow toward leading data work tied to strategy."
+  },
+  {
+   "area": "Ask",
+   "q": "How is the data team structured and who would I work with?",
+   "a": ""
+  },
+  {
+   "area": "Ask",
+   "q": "What would success look like in my first 6 months?",
+   "a": ""
+  },
+  {
+   "area": "Ask",
+   "q": "What's the data stack / tooling day to day?",
+   "a": ""
+  },
+  {
+   "area": "Ask",
+   "q": "How close is the team to business decisions, and how are projects prioritised?",
+   "a": ""
+  },
+  {
+   "area": "Ask",
+   "q": "What are the biggest data challenges the team faces right now?",
+   "a": ""
+  },
+  {
+   "area": "Ask",
+   "q": "What does progression and mentoring look like for someone early-career?",
+   "a": ""
+  }
+ ],
+ "drill": [
+  {
+   "dom": "any",
+   "q": "Tell me about yourself.",
+   "secs": 90,
+   "points": [
+    "psychology first, then MSc Applied Data Science - say WHY that combination matters",
+    "where you work now (Yves OS) and what you actually do there",
+    "one concrete project with a real number in it",
+    "one sentence on what you want next, pointed at THIS job"
+   ],
+   "trap": "Do not list your CV chronologically. Three beats: who, proof, why this role."
+  },
+  {
+   "dom": "any",
+   "q": "Why are you looking to move?",
+   "secs": 45,
+   "points": [
+    "forward-looking, not away-from: what you want MORE of",
+    "something specific about their work you cannot get where you are",
+    "no criticism of a current or past employer"
+   ]
+  },
+  {
+   "dom": "any",
+   "q": "What are you weakest at?",
+   "secs": 45,
+   "points": [
+    "a real gap, named plainly (production engineering at scale is a good true one)",
+    "what you have done about it (deployed to Lambda, monitoring, pinned deps)",
+    "why this role helps - makes it a reason to hire you, not a flaw"
+   ],
+   "trap": "'I work too hard' loses the room instantly."
+  },
+  {
+   "dom": "any",
+   "q": "Walk me through a project you are proud of.",
+   "secs": 120,
+   "points": [
+    "the problem in business terms BEFORE any technique",
+    "what you built, with the real numbers",
+    "an honest limitation you found yourself",
+    "what you would do next"
+   ]
+  },
+  {
+   "dom": "any",
+   "q": "Tell me about a time you got something wrong.",
+   "secs": 90,
+   "points": [
+    "the sarcasm ablation: you claimed tone features helped, tested it, they did not",
+    "the actual numbers - stripping the markers made the model MORE confident, 0.72 to 0.80",
+    "what it taught you: bag-of-words cannot represent incongruity",
+    "that you published the negative result rather than quietly dropping it"
+   ],
+   "trap": "This is your single best story. Do not rush it and do not apologise for it."
+  },
+  {
+   "dom": "any",
+   "q": "How do you know when a model is good enough?",
+   "secs": 75,
+   "points": [
+    "'good enough for what' - tie it to the decision it drives",
+    "the right metric for the shape of the data (macro F1 when classes are skewed)",
+    "calibration, not just accuracy - confident and wrong is the dangerous failure",
+    "cost of a false positive versus a false negative in THAT context"
+   ]
+  },
+  {
+   "dom": "sports",
+   "q": "Tell me about your football model.",
+   "secs": 120,
+   "points": [
+    "24,634 matches, 24 competitions, walk-forward backtested",
+    "SAY EARLY that it does not beat the main markets: -6.6% ROI out of sample",
+    "closing line value is the honest measure, not short-run profit",
+    "what you learned matters more than what you earned"
+   ],
+   "trap": "Claiming an edge in a betting company destroys your credibility in one sentence."
+  },
+  {
+   "dom": "sports",
+   "q": "You found a league with 9.4% ROI. Would you bet it?",
+   "secs": 90,
+   "points": [
+    "no - naive p was 0.032 but you tested sixteen competitions",
+    "best-of-sixteen under the null: median t 1.72, you observed 1.86",
+    "family-wise p of 0.40, so it is noise",
+    "the discipline point: this is how you avoid fooling yourself"
+   ],
+   "trap": "This is the answer that wins a betting interview. Learn its shape cold."
+  },
+  {
+   "dom": "sports",
+   "q": "How would you price a same-race multiple?",
+   "secs": 90,
+   "points": [
+    "the legs are NOT independent - if one wins another cannot",
+    "so you cannot multiply the leg prices",
+    "joint simulation: marginals joined by a copula, correlation from historical residuals",
+    "legs in DIFFERENT events are independent and can be multiplied"
+   ]
+  },
+  {
+   "dom": "health",
+   "q": "How would you score one patient comment across several domains?",
+   "secs": 90,
+   "points": [
+    "it is multi-label, not multi-class - one comment hits several at once",
+    "and can be positive on one domain, negative on another, in the same sentence",
+    "the 1-5 score is ordinal, so quadratic weighted kappa or MAE, not accuracy",
+    "evaluate per domain or a frequent one carries a rare one"
+   ]
+  },
+  {
+   "dom": "health",
+   "q": "The labels come from human annotators. What worries you?",
+   "secs": 75,
+   "points": [
+    "inter-rater reliability - Cohen's kappa, Krippendorff's alpha",
+    "the model can never be more reliable than the labels",
+    "where annotators disagree most is where the construct is least well defined",
+    "that is diagnostic, not just noise"
+   ]
+  },
+  {
+   "dom": "health",
+   "q": "What is the biggest methodological risk in reading online reviews?",
+   "secs": 75,
+   "points": [
+    "selection bias - only the furious and the delighted write",
+    "skews by age, digital access, condition type",
+    "validation against an established survey is the answer to it",
+    "ask for confidence intervals on low-volume locations"
+   ]
+  },
+  {
+   "dom": "any",
+   "q": "Explain a technical finding to someone non-technical.",
+   "secs": 90,
+   "points": [
+    "lead with the decision, not the method",
+    "money or risk, not percentages, where you can",
+    "say what you are NOT sure about",
+    "end with what you would do on Monday"
+   ]
+  },
+  {
+   "dom": "any",
+   "q": "Why should we hire you over someone with more experience?",
+   "secs": 75,
+   "points": [
+    "do not compete on years - pick a different axis",
+    "psychology plus ML: measurement is the thing you were trained in",
+    "the Big Five validation as proof (603k, 0.37 vs 0.01, elbow at five)",
+    "you report the uncomfortable result - say it and give the example"
+   ]
+  },
+  {
+   "dom": "any",
+   "q": "Any questions for me?",
+   "secs": 60,
+   "points": [
+    "have THREE ready and ask at least two",
+    "one technical, specific to their product",
+    "one about the team or how success is measured",
+    "always: what are the next steps"
+   ],
+   "trap": "'No, I think you covered everything' is a wasted opportunity."
+  }
+ ]
+}
