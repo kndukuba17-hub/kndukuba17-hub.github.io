@@ -159,6 +159,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
         is static and cannot fetch other sites itself. LinkedIn, Indeed and Glassdoor block readers — paste those.</p>
       <label>Company (optional, used for filenames)</label>
       <input id="company" placeholder="e.g. MarketCast">
+      <label>Pitch me as</label>
+      <select id="pitch">
+        <option value="graduate">Graduate / junior (education first, modest titles)</option>
+        <option value="auto">Match the advert (junior unless it asks for mid-level)</option>
+        <option value="experienced">Experienced (work first)</option>
+      </select>
     </div>
     <div class="card" id="injection" hidden></div>
     <button class="go" id="analyse">Analyse this job</button>

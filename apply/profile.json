@@ -80,7 +80,8 @@
      ]
     }
    ],
-   "needs_detail": false
+   "needs_detail": false,
+   "junior_role": "Data Scientist (early-stage start-up)"
   },
   {
    "id": "exp2",
@@ -99,7 +100,8 @@
       "client",
       "stakeholder",
       "ml",
-      "core"
+      "core",
+      "senior_signal"
      ]
     },
     {
@@ -134,11 +136,13 @@
       "mlops",
       "production",
       "cicd",
-      "engineering"
+      "engineering",
+      "senior_signal"
      ]
     }
    ],
-   "needs_detail": false
+   "needs_detail": false,
+   "junior_role": "Data Science & Analytics Projects"
   },
   {
    "id": "exp3",
@@ -194,7 +198,8 @@
      ]
     }
    ],
-   "needs_detail": false
+   "needs_detail": false,
+   "junior_role": "Data Analyst"
   },
   {
    "id": "exp4",
@@ -800,5 +805,16 @@
     "stakeholder"
    ]
   }
- ]
+ ],
+ "career_stage": {
+  "stage": "early-career",
+  "pathway": "BSc Psychology (Leicester, 2021-2024) -> MSc Applied Data Science (Royal Holloway, 2025-2026) -> first graduate/junior role in data, analytics or AI.",
+  "how_to_pitch": "A recent graduate who has already used data for real, alongside study: a data analyst job during and after the BSc, freelance data projects during the MSc, and building an early-stage product. Curious, practical, still learning, and wants a team to learn from. Not a senior hire.",
+  "never_claim": [
+   "leading teams",
+   "owning production ML systems end to end",
+   "years of experience",
+   "senior or lead scope"
+  ]
+ }
 }
