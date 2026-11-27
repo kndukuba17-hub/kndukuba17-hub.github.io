@@ -170,10 +170,12 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 
 <dialog id="dlg">
   <h3 style="margin:0 0 6px">Settings</h3>
-  <p class="meta">The AI parts (feedback, mock interviews, job packs) use your Claude API key. It's the same key as
+  <p class="meta">The AI parts (feedback, mock interviews, job packs) use a free Gemini key or a paid Claude key. They're the same keys as
     the <a href="../apply/" style="color:var(--acc)">Apply</a> page and stays on this device.</p>
-  <label>API key</label><input id="s-key" type="password" autocomplete="off" placeholder="sk-ant-...">
   <label>Model</label><select id="s-model"></select>
+  <label>Gemini API key (free)</label><input id="s-gkey" type="password" autocomplete="off" placeholder="AIza...">
+  <p class="meta">Free from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--acc)">aistudio.google.com/apikey</a>. Daily cap applies.</p>
+  <label>Anthropic API key (paid, optional)</label><input id="s-key" type="password" autocomplete="off" placeholder="sk-ant-...">
   <label>Move your progress between phone and laptop</label>
   <div class="row-btns"><button class="ghost" id="s-export">Export</button>
     <label class="ghost" style="margin:0;text-align:center;font-size:.84rem;color:var(--ink);cursor:pointer">Import

@@ -18,6 +18,43 @@ export const MODELS = {
 };
 export const DEFAULT_MODEL = "claude-opus-5-5";
 
+/* Gemini: a free option. Google's free tier needs no billing, works from a browser, and
+ * takes a JSON schema, so it drops into the same pipeline. The catch is a small daily
+ * request cap per model, so on a 429 we step down to the next free model rather than
+ * failing mid-application. The -latest aliases track Google's current Flash models, so
+ * this does not go stale when they ship a new version. */
+export const GEMINI_DEFAULTS = {
+  "gemini-flash-latest":      { label: "Gemini Flash - free, good",            in: 0, out: 0, cachedIn: 0 },
+  "gemini-flash-lite-latest": { label: "Gemini Flash-Lite - free, bigger daily limit", in: 0, out: 0, cachedIn: 0 },
+};
+Object.assign(MODELS, GEMINI_DEFAULTS);
+export const isGemini = m => String(m || "").startsWith("gemini");
+
+/* Which key goes with the chosen model. Anthropic and Google keys are stored separately
+ * so switching back and forth never loses one. */
+export function conn(settings) {
+  let model = settings.model || DEFAULT_MODEL;
+  // only one kind of key saved: use that provider rather than fail on the other
+  if (!isGemini(model) && !settings.key && settings.gkey) model = "gemini-flash-latest";
+  if (isGemini(model) && !settings.gkey && settings.key) model = DEFAULT_MODEL;
+  return { model, key: isGemini(model) ? settings.gkey || "" : settings.key || "" };
+}
+
+/* List the Gemini models this key can actually call, so the dropdown never offers one
+ * Google has retired. Falls back to the aliases if the listing fails. */
+export async function listGeminiModels(gkey) {
+  try {
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
+      { headers: { "x-goog-api-key": gkey } });
+    if (!r.ok) return null;
+    const { models = [] } = await r.json();
+    return models
+      .filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+      .map(m => m.name.replace(/^models\//, ""))
+      .filter(n => /^gemini-[\d.]+-(flash|pro)/.test(n) && !/(image|tts|audio|live|embedding|exp)/.test(n));
+  } catch { return null; }
+}
+
 /* ---------------------------------------------------------------- job intake ---- */
 
 const BLOCKED_HOST = /^(localhost$|127\.|10\.|192\.168\.|169\.254\.|0\.|\[?::1\]?$|.*\.local$|.*\.internal$)/i;
@@ -89,7 +126,79 @@ export class ApiError extends Error {
   constructor(msg, status) { super(msg); this.status = status; }
 }
 
+/* Gemini's structured output takes plain JSON Schema via responseJsonSchema. The older
+ * responseSchema field rejects additionalProperties, so strip it for that fallback. */
+const stripAP = s => JSON.parse(JSON.stringify(s, (k, v) => (k === "additionalProperties" ? undefined : v)));
+const GEMINI_FALLBACK = ["gemini-flash-latest", "gemini-flash-lite-latest"];
+
+async function callGemini({ key, model, system, user, schema, maxTokens, signal }) {
+  const sys = (system || []).map(b => b.text).join("\n\n");
+  // thinking tokens count against the output cap on current Gemini models, so leave room
+  const gen = { maxOutputTokens: Math.max(16000, maxTokens * 2) };
+  if (schema) { gen.responseMimeType = "application/json"; gen.responseJsonSchema = schema; }
+  const order = [model, ...GEMINI_FALLBACK.filter(m => m !== model)];
+  let lastErr = null, legacy = false;
+
+  for (let i = 0; i < order.length; i++) {
+    const m = order[i];
+    const g = { ...gen };
+    if (legacy && schema) { delete g.responseJsonSchema; g.responseSchema = stripAP(schema); }
+    let res;
+    try {
+      res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
+        method: "POST", signal,
+        headers: { "content-type": "application/json", "x-goog-api-key": key },
+        body: JSON.stringify({
+          systemInstruction: { parts: [{ text: sys }] },
+          contents: [{ role: "user", parts: [{ text: user }] }],
+          generationConfig: g,
+        }),
+      });
+    } catch (e) {
+      if (e.name === "AbortError") throw e;
+      throw new ApiError("Could not reach Gemini. Check your connection.", 0);
+    }
+
+    if (!res.ok) {
+      let detail = "";
+      try { detail = (await res.json())?.error?.message || ""; } catch {}
+      if (res.status === 400 && /responseJsonSchema|response_json_schema/i.test(detail) && !legacy) {
+        legacy = true; i--; continue;                          // retry same model, older schema field
+      }
+      if (res.status === 429 || res.status === 404) {          // daily cap hit or model gone: step down
+        lastErr = new ApiError(res.status === 429
+          ? "Gemini's free daily limit is used up on every free model. It resets at 8am UK time (midnight Pacific)."
+          : `Gemini model ${m} is not available.`, res.status);
+        continue;
+      }
+      const friendly = {
+        400: detail || "Gemini rejected the request.",
+        401: "That Gemini key was rejected. Check it in Settings.",
+        403: "That Gemini key is not allowed to use this model, or the API is not enabled for it.",
+        500: "Gemini had a server error. Try again.", 503: "Gemini is overloaded right now. Try again in a minute.",
+      }[res.status];
+      throw new ApiError(friendly || detail || `Gemini error ${res.status}`, res.status);
+    }
+
+    const data = await res.json();
+    const cand = data.candidates?.[0];
+    if (!cand) throw new ApiError("Gemini declined this request.", 200);
+    if (cand.finishReason === "MAX_TOKENS") throw new ApiError("The response was cut off. Try a shorter job ad.", 200);
+    if (["SAFETY", "PROHIBITED_CONTENT", "RECITATION", "BLOCKLIST"].includes(cand.finishReason))
+      throw new ApiError("Gemini declined this request.", 200);
+    const text = (cand.content?.parts || []).filter(p => !p.thought && p.text).map(p => p.text).join("");
+    const u = data.usageMetadata || {};
+    const usage = { in: u.promptTokenCount || 0, out: (u.candidatesTokenCount || 0) + (u.thoughtsTokenCount || 0),
+      cacheRead: 0, cacheWrite: 0, model: m };
+    if (!schema) return { text, usage };
+    try { return { data: JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, "")), usage }; }
+    catch { throw new ApiError("Gemini returned something that was not valid JSON. Try again.", 200); }
+  }
+  throw lastErr || new ApiError("No Gemini model could take this request.", 0);
+}
+
 export async function callClaude({ key, model, system, user, schema, maxTokens = 8000, effort = "high", signal }) {
+  if (isGemini(model)) return callGemini({ key, model, system, user, schema, maxTokens, signal });
   const body = {
     model,
     max_tokens: maxTokens,
@@ -151,6 +260,7 @@ export async function callClaude({ key, model, system, user, schema, maxTokens =
 }
 
 export function costOf(usage, model) {
+  if (isGemini(usage.model || model)) return 0;          // free tier
   const p = MODELS[model] || MODELS[DEFAULT_MODEL];
   const fresh = Math.max(0, usage.in - usage.cacheRead);
   return (fresh * p.in + usage.cacheRead * p.cachedIn + usage.cacheWrite * p.in * 1.25 + usage.out * p.out) / 1e6;
