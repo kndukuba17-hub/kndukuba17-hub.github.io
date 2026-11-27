@@ -31,11 +31,34 @@ const S = {
 
 async function loadProfile() {
   const saved = LS.get("kc_profile_v2", null);
-  if (saved && saved.schema_version === 2) { S.profile = saved; return; }
-  const r = await fetch("profile.json");
-  S.profile = await r.json();
+  let shipped = null;
+  try { shipped = await (await fetch("profile.json", { cache: "no-cache" })).json(); } catch {}
+  if (saved && saved.schema_version === 2) {
+    S.profile = saved;
+    // a phone that saved its profile before career_stage existed keeps its own edits
+    // but picks up the new fields - never overwrite what he typed
+    if (shipped) {
+      if (!saved.career_stage) saved.career_stage = shipped.career_stage;
+      const ship = Object.fromEntries(shipped.experience.map(e => [e.id, e]));
+      saved.experience.forEach(e => {
+        const s = ship[e.id];
+        if (!s) return;
+        if (s.junior_role && !e.junior_role) e.junior_role = s.junior_role;
+        e.bullets.forEach(b => {
+          const sb = s.bullets.find(x => x.text === b.text);
+          if (sb?.tags?.includes("senior_signal") && !b.tags?.includes("senior_signal")) (b.tags = b.tags || []).push("senior_signal");
+        });
+      });
+      LS.set("kc_profile_v2", saved);
+    }
+    return;
+  }
+  S.profile = shipped;
   LS.set("kc_profile_v2", S.profile);
 }
+
+const layout = () => E.resolveLayout(S.settings.pitch || "graduate", S.analysis?.seniority);
+const fixCv = cv => E.applyLayout(cv, S.profile, layout());
 const saveProfile = () => {
   if (!LS.set("kc_profile_v2", S.profile)) toast("Could not save - browser storage is full or blocked.");
 };
@@ -301,11 +324,11 @@ async function runAnalysis() {
 
 async function runGeneration() {
   S.abort = new AbortController();
-  const ctx = { jobText: S.job.text, jobSource: S.job.source,
+  const ctx = { jobText: S.job.text, jobSource: S.job.source, layout: layout(),
     call: { key: S.settings.key, model: S.settings.model, system: E.buildSystem(S.profile), signal: S.abort.signal } };
   busy(true, "Writing the CV...");
   try {
-    let r = await E.writeCV(ctx, S.analysis); meter(r.usage); S.cv = r.data;
+    let r = await E.writeCV(ctx, S.analysis); meter(r.usage); S.cv = fixCv(r.data);
 
     busy(true, "Writing the cover letter...");
     r = await E.writeLetter(ctx, S.analysis, E.cvToText(S.cv)); meter(r.usage); S.letter = r.data;
@@ -317,7 +340,7 @@ async function runGeneration() {
     if (S.qc.cv_needs_revision) {
       busy(true, "Fixing the CV...");
       const f = await E.revise(ctx, "cv", S.analysis, E.cvToText(S.cv), S.qc.fix_instructions);
-      meter(f.usage); S.cv = f.data;
+      meter(f.usage); S.cv = fixCv(f.data);
     }
     if (S.qc.letter_needs_revision) {
       busy(true, "Fixing the letter...");
@@ -340,6 +363,8 @@ function renderStrategy() {
       <div class="row"><b>${esc(a.role)}</b> · ${esc(a.company || "company not named")}
         ${a.location ? " · " + esc(a.location) : ""}</div>
       <div class="row"><span class="pill">${esc(a.seniority)}</span> <span class="pill">${esc(a.register)}</span>
+        <span class="pill">${esc((a.role_family || "").replace(/_/g, " "))}</span>
+        <span class="pill good">pitched as: ${esc(layout())}</span>
         ${a.sector ? `<span class="pill">${esc(a.sector)}</span>` : ""}</div>
       <p class="meta"><b>What they are really trying to solve:</b> ${esc(a.employer_problem)}</p></div>
 
@@ -365,7 +390,8 @@ function renderStrategy() {
 /* -------------------------------------------------------------------- review ---- */
 
 const REWRITES = {
-  cv: [["Rewrite the professional profile", "Rewrite the summary so it is sharper and more specific to this role."],
+  cv: [["Rewrite the profile", "Rewrite the summary so it sounds like a real person early in their career and is specific to this role. Follow THE PROFILE rules: 45-70 words, no metrics, no report language."],
+       ["More junior", "Make the whole CV read more clearly as an early-career candidate: modest framing, fewer and shorter bullets, nothing that suggests senior scope."],
        ["Make it more concise", "Cut the length by about a fifth. Remove the weakest bullets, keep the evidence."],
        ["Less technical", "Reduce technical detail and jargon. Translate it for a non-technical reader."],
        ["Strengthen the achievements", "Make the bullets more clearly about outcomes, using only facts already present."]],
@@ -401,7 +427,7 @@ async function rerun(kind, ask) {
     const cur = kind === "cv" ? E.cvToText(S.cv) : E.letterToText(S.letter);
     const r = await E.rewriteSection(ctx, kind, S.analysis, cur, ask);
     meter(r.usage);
-    if (kind === "cv") S.cv = r.data; else S.letter = r.data;
+    if (kind === "cv") S.cv = fixCv(r.data); else S.letter = r.data;
     renderReview();
     toast("Done.", "good");
   } catch (err) { if (err.name !== "AbortError") toast(err.message, "bad"); }
@@ -537,6 +563,9 @@ async function init() {
     if (t === "review" && !S.cv) return toast("Nothing generated yet.");
     go(t);
   });
+
+  $("pitch").value = S.settings.pitch || "graduate";
+  $("pitch").onchange = e => { S.settings.pitch = e.target.value; saveSettings(); };
 
   $("to-job").onclick = () => go("job");
   $("analyse").onclick = runAnalysis;
