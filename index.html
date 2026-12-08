@@ -178,6 +178,27 @@
   }
 
   /* viz primitives */
+  /* horizontal comparison bars (model vs market, strategy vs strategy) */
+  .series{display:flex;flex-direction:column;gap:9px;width:92%}
+  .srow{display:grid;grid-template-columns:7.2em 1fr 4.4em;align-items:center;gap:9px}
+  .slab{font-family:var(--mono,"SF Mono",Menlo,monospace);font-size:.6rem;letter-spacing:.04em;
+    color:var(--muted);text-transform:uppercase;text-align:right;white-space:nowrap}
+  .sbar{display:block;height:13px;background:#16161e;border-radius:3px;overflow:hidden}
+  .sbar i{display:block;height:100%;width:0;background:#2e2e3b;border-radius:3px;
+    transition:width 1.05s cubic-bezier(.2,.8,.2,1)}
+  .sbar i.hot{background:linear-gradient(90deg,var(--pink),var(--pinkdim))}
+  .sval{font-family:var(--mono,"SF Mono",Menlo,monospace);font-size:.68rem;color:var(--ink)}
+  /* vertical per-class bars, with the hard class called out rather than hidden */
+  .vbars{display:flex;align-items:flex-end;justify-content:center;gap:clamp(14px,4vw,34px);
+    height:76%;width:88%}
+  .vcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:1;max-width:84px}
+  .vcol i{display:block;width:100%;height:0;border-radius:3px 3px 0 0;
+    background:linear-gradient(180deg,var(--pink),var(--pinkdim));
+    transition:height 1.05s cubic-bezier(.2,.8,.2,1)}
+  .vcol i.warn{background:linear-gradient(180deg,#6E1340,#3a0b23)}
+  .vval{font-family:var(--mono,"SF Mono",Menlo,monospace);font-size:.66rem;color:var(--ink);padding-bottom:5px}
+  .vlab{font-family:var(--mono,"SF Mono",Menlo,monospace);font-size:.56rem;letter-spacing:.05em;
+    color:var(--muted);text-transform:uppercase;padding-top:6px}
   .bars{display:flex;align-items:flex-end;gap:8px;height:60%;width:78%}
   .bars i{flex:1;background:#20202b;border-radius:3px 3px 0 0;transition:height 1s cubic-bezier(.2,.8,.2,1)}
   .bars i.hot{background:linear-gradient(180deg,var(--pink),var(--pinkdim))}
@@ -300,8 +321,15 @@
 /* only one character on screen at a time */
 .guide.is-hidden{opacity:0;pointer-events:none;transform:translateY(12px) scale(.9);
   transition:opacity .45s,transform .45s}
+/* "is-brief": the character steps forward over the open card to say one line,
+   then the class comes off and he settles back into the corner. Transform only,
+   so the move is composited and never reflows the overlay behind him. */
+.guide.is-brief{z-index:130;transform:translate(clamp(8px,3vw,58px),-8px) scale(1.34)}
+.guide.is-brief .guide-say{max-width:min(380px,74vw)}
+@media(prefers-reduced-motion:reduce){.guide.is-brief{transform:none;z-index:130}}
 .guide{position:fixed;left:clamp(14px,2.4vw,34px);bottom:clamp(14px,2.4vw,34px);z-index:60;
-  display:flex;align-items:flex-end;gap:10px}
+  display:flex;align-items:flex-end;gap:10px;transform-origin:left bottom;
+  transition:transform .62s cubic-bezier(.16,1,.3,1)}
 .guide-btn{appearance:none;border:1px solid rgba(255,46,136,.3);background:rgba(10,10,14,.72);
   backdrop-filter:blur(8px);border-radius:50%;padding:0;cursor:pointer;display:grid;place-items:center;
   width:138px;height:138px;transition:transform .5s cubic-bezier(.16,1,.3,1),border-color .3s,width .5s,height .5s;
@@ -350,6 +378,33 @@
   transition:transform .62s cubic-bezier(.16,1,.3,1),opacity .62s,filter .62s,border-color .3s;
   will-change:transform;backface-visibility:hidden}
 .card:focus-visible{outline:2px solid var(--pink);outline-offset:3px}
+/* Holographic foil. Two layers: a slow hue sweep that says "this is a collectible",
+   and a pointer-tracked highlight so the sheen reads as a surface catching the light
+   rather than a looping animation. Both sit above the art and below the chrome, and
+   both are pure compositing - no repaint of the canvas underneath. */
+.card .holo{position:absolute;inset:0;z-index:1;pointer-events:none;border-radius:inherit;
+  opacity:0;transition:opacity .45s var(--ease,cubic-bezier(.16,1,.3,1));
+  background:
+    radial-gradient(120px 150px at var(--hx,50%) var(--hy,35%),
+      rgba(255,255,255,.17), rgba(255,46,136,.11) 42%, transparent 72%),
+    conic-gradient(from var(--ha,0deg) at 50% 50%,
+      rgba(255,46,136,.16), rgba(91,200,245,.13), rgba(245,185,66,.11),
+      rgba(142,27,77,.15), rgba(255,46,136,.16));
+  mix-blend-mode:screen}
+.card.is-active .holo{opacity:1;animation:holoSpin 9s linear infinite}
+.card:hover .holo{opacity:.72}
+@keyframes holoSpin{to{--ha:360deg}}
+@property --ha{syntax:"<angle>";inherits:false;initial-value:0deg}
+.card.is-active{
+  box-shadow:0 26px 60px rgba(0,0,0,.62),
+             0 0 0 1px rgba(255,46,136,.28),
+             0 0 34px -6px rgba(255,46,136,.42),
+             0 0 70px -20px rgba(91,200,245,.3)}
+.card .cflag{position:absolute;top:9px;left:9px;z-index:3;
+  background:var(--pink);color:#0b0b11;border-radius:999px;padding:2px 7px;
+  font-family:var(--mono,"SF Mono",Menlo,monospace);font-size:.5rem;letter-spacing:.09em;
+  text-transform:uppercase;font-weight:700}
+.card .ctag,.card .cfoot{z-index:3}
 .card .ctag{position:absolute;top:9px;right:9px;z-index:2;background:#07070a;color:var(--ink);
   font-family:var(--mono,"SF Mono",Menlo,monospace);font-size:.56rem;letter-spacing:.1em;
   text-transform:uppercase;padding:3px 7px;border-radius:3px;border:1px solid rgba(255,255,255,.14)}
@@ -377,12 +432,39 @@
 .pdet{position:fixed;inset:0;z-index:120;background:rgba(5,5,8,.9);backdrop-filter:blur(7px);
   display:none;align-items:flex-start;justify-content:center;padding:clamp(14px,4vh,54px) 14px;overflow:auto}
 .pdet.open{display:flex}
-.pdet-card{position:relative;width:min(960px,100%);background:#0d0d12;border:1px solid rgba(255,255,255,.12);
+.pdet-card{position:relative;width:min(1080px,100%);background:#0d0d12;border:1px solid rgba(255,255,255,.12);
   border-radius:16px;padding:clamp(20px,3.4vw,40px);animation:pdetIn .45s cubic-bezier(.16,1,.3,1)}
 @keyframes pdetIn{from{opacity:0;transform:translateY(22px) scale(.985)}to{opacity:1;transform:none}}
 .pdet-close{position:absolute;top:12px;right:12px;background:none;border:1px solid rgba(255,255,255,.18);
   color:var(--muted);border-radius:8px;padding:6px 11px;cursor:pointer;font-size:.8rem}
 .pdet-close:hover{color:var(--pink);border-color:var(--pink)}
+/* The opened card stays on screen next to its write-up, so the thing you clicked
+   never disappears and you keep your place in the deck. */
+.pdet-split{display:grid;grid-template-columns:230px 1fr;gap:clamp(18px,3vw,34px);align-items:start}
+.pdet-aside{position:sticky;top:0}
+.pdet-cardart{position:relative;display:flex;flex-direction:column;width:100%;aspect-ratio:3/4.1;
+  background:#07070a;border:1px solid rgba(255,46,136,.3);border-radius:14px;overflow:hidden;
+  box-shadow:0 20px 48px rgba(0,0,0,.6),0 0 30px -8px rgba(255,46,136,.4)}
+.pdet-cardart canvas{flex:1;width:100%;display:block}
+.pdet-cardart .holo{position:absolute;inset:0;z-index:1;pointer-events:none;opacity:1;
+  background:conic-gradient(from var(--ha,0deg) at 50% 50%,
+    rgba(255,46,136,.16),rgba(91,200,245,.13),rgba(245,185,66,.11),
+    rgba(142,27,77,.15),rgba(255,46,136,.16));
+  mix-blend-mode:screen;animation:holoSpin 9s linear infinite}
+.pdet-cardart .ctag{position:absolute;top:9px;right:9px;z-index:2;background:#07070a;color:var(--ink);
+  border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:3px 8px;
+  font-family:var(--mono,"SF Mono",Menlo,monospace);font-size:.52rem;letter-spacing:.08em;
+  text-transform:uppercase}
+.pdet-cardart .cfoot{display:flex;align-items:center;gap:8px;padding:9px 10px;background:#07070a;
+  border-top:1px solid rgba(255,255,255,.1);z-index:2}
+.pdet-cardart .cname{font-family:var(--mono,"SF Mono",Menlo,monospace);font-size:.62rem;color:#fff;
+  flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdet-cardart .cmark{font-family:var(--mono,"SF Mono",Menlo,monospace);font-size:.46rem;
+  letter-spacing:.1em;color:var(--muted)}
+@media(max-width:780px){
+  .pdet-split{grid-template-columns:1fr}
+  .pdet-aside{display:none}
+}
 .pdet .panel{display:block!important;opacity:1!important;transform:none!important}
 /* .mviz is the mobile-only copy of each chart; the desktop page shows the separate
    stage instead. In the overlay there is no stage, so this is the chart. */
@@ -637,6 +719,58 @@ var reduce=matchMedia("(prefers-reduced-motion: reduce)").matches, coarse=matchM
 
 /* ---------- projects data ---------- */
 var PROJ=[
+ {kick:"Market Modelling · 2026",name:"Football Market Model",
+  desc:"Can a model beat the closing odds on 25,261 matches across six leagues and eleven seasons? It cannot — and measuring the gap honestly is the finding.",
+  stats:[["0.586","market Brier (beats mine)","pk"],["25,261","matches"],["2.53%","mean overround"]],
+  data:"Football-Data.co.uk · 25,261 matches · Pinnacle open + close",
+  tools:["Python","scikit-learn","pandas","NumPy"],
+  href:"https://github.com/kndukuba17-hub/football-market-model",viz:"series",
+  series:{pts:[[0.6119,"model"],[0.5877,"market open"],[0.5860,"market close"]],kind:"lower",
+          fmt:function(v){return v.toFixed(4)},pad:[0.575,0.618]},
+  vtitle:"Brier score — lower is better, and the market wins",
+  vnote:"Ten expanding-window folds, never training on the future. The closing line scores 0.5860 against my model's 0.6119. Closing-line value came out at −0.21%, and flat staking lost 3.82% ± 0.85% — which is what an efficient market looks like from the inside.",
+  ax:["longer bar = better forecast",""]},
+ {kick:"Causal Inference · 2026",name:"Uplift Targeting",
+  desc:"A randomised email trial on 42,613 customers. The uplift models — the theoretically correct tool — lose to a plain propensity model by 5×.",
+  stats:[["24.4","propensity Qini","pk"],["4.1","uplift-model Qini"],["39/40","splits won"]],
+  data:"Hillstrom MineThatData · 42,613 randomised customers",
+  tools:["Python","scikit-learn","NumPy","pandas"],
+  href:"https://github.com/kndukuba17-hub/uplift-targeting",viz:"series",
+  series:{pts:[[24.35,"propensity"],[4.62,"S-learner"],[4.12,"T-learner"],[-2.12,"random"]],kind:"higher",
+          fmt:function(v){return v.toFixed(2)},pad:[-6,28]},
+  vtitle:"Incremental visits earned above random targeting",
+  vnote:"Averaged over 40 independent splits with paired bootstrap intervals, because a single split showed the opposite result. The email multiplies each customer's existing chance of visiting rather than adding to it, so a propensity score ranks uplift at r = 0.883 — for a fraction of the variance.",
+  ax:["",""]},
+ {kick:"NLP at scale · 2026",name:"Review Intelligence",
+  desc:"648,385 real customer reviews classified at 17,536 a second, then mined for the complaints a star rating never shows you.",
+  stats:[["0.726","macro F1 vs 0.261","pk"],["648,385","reviews"],["17,536/s","throughput"]],
+  data:"Amazon Reviews (All Beauty) · 648,385 reviews · 2000–2023",
+  tools:["Python","scikit-learn","TF-IDF","pandas"],
+  href:"https://github.com/kndukuba17-hub/review-intelligence",viz:"vbars",
+  series:{pts:[[0.839,"negative"],[0.402,"neutral"],[0.936,"positive"]],hot:[1],max:1,
+          fmt:function(v){return v.toFixed(3)}},
+  vtitle:"F1 by class — and the one that is genuinely hard",
+  vnote:"70% of these reviews are positive, so always guessing 'positive' scores 64.2% accuracy. Macro F1 refuses to hide that. Neutral is the weak class and is reported as such. 14.6% of complaints were 'not like the picture' — a listing problem, not a product one.",
+  ax:["",""]},
+ {kick:"Public Sector · 2026",name:"Road Casualty Targeting",
+  desc:"311,349 DfT collision records, used to find where limited road-safety enforcement would actually change outcomes.",
+  stats:[["1.79×","lift in top 5%","pk"],["311,349","collisions"],["31.5%","of KSI in top 20%"]],
+  data:"DfT STATS19 · 311,349 collisions · temporal split 2021-22 → 2023",
+  tools:["Python","scikit-learn","pandas","NumPy"],
+  href:"https://github.com/kndukuba17-hub/road-casualty-targeting",viz:"lift",
+  series:{pts:[[5,1.79],[10,1.70],[20,1.58],[50,1.22],[100,1.0]]},
+  vtitle:"Lift over picking roads at random",
+  vnote:"On raw accuracy the model scores 76.07% against 76.06% for always guessing 'slight' — a tie, and reporting only that would be worthless. Ranked by risk it is a different story: the worst 20% of sites contain 31.5% of all killed-or-seriously-injured casualties.",
+  ax:["share of sites inspected →","× better than random"]},
+ {kick:"ML Research · 2026",name:"Double Descent",
+  desc:"Reproducing the result that breaks the bias-variance tradeoff: past the interpolation threshold, more parameters make a model better again.",
+  stats:[["601×","worse at the threshold","pk"],["2.4×","better past it"],["1,866×","peak removed by ridge"]],
+  data:"Random-features regression · synthetic + handwritten digits",
+  tools:["Python","NumPy","SciPy","scikit-learn"],
+  href:"https://github.com/kndukuba17-hub/double-descent",viz:"dd",
+  vtitle:"Test error against model capacity",
+  vnote:"Test error is supposed to be U-shaped in model size. It is not. Exactly where a model has as many parameters as training examples, error explodes to 601× the classical best — then falls again, finishing 2.4× better than the best model the textbook would ever have let you pick. On real digits with 20% corrupted labels the peak reproduces (11.0% → 81.2% error) but the recovery stops 5pp short, so the popular version of this result does not survive noise. Tuning the ridge penalty cuts the peak 1,866× and makes the curve monotone — the pathology is under-regularisation, not size.",
+  ax:["parameters ÷ training samples →","test risk"]},
  {kick:"Predictive Analytics · 2026",name:"Customer Lifetime Value",
   desc:"Predicting 6-month customer spend from RFM behaviour on 1.07M real transactions — a ready-to-use targeting list.",
   stats:[["~63%","of future revenue","pk"],["£600","MAE"],["1.07M","transactions"]],
@@ -653,14 +787,6 @@ var PROJ=[
   vtitle:"How well the model separates churners from stayers",
   vnote:"The more the pink curve bows toward the top-left corner, the better. The area under it (AUC) is 0.84 — a strong, dependable classifier.",
   ax:["more false alarms →","← more churners caught"]},
- {kick:"Psychology × Data Science · 2026",name:"Big Five Personality",
-  desc:"Validating the five-factor structure and segmenting personality types from 603k real survey responses.",
-  stats:[["603K","responses","pk"],["5","factors confirmed"],["4","behavioural segments"]],
-  data:"Open-Source Psychometrics · 603K responses",tools:["Python","PCA","K-Means","pandas"],
-  href:"https://github.com/kndukuba17-hub/Big-Five-Personality-Analysis",viz:"clusters",
-  vtitle:"Four behavioural segments found in the responses",
-  vnote:"Each dot is one person, placed by how they answered; colour is the segment the model grouped them into — clear clusters, with honest overlap at the edges.",
-  ax:["",""]},
  {kick:"Generative AI · 2026",name:"Enterprise RAG Assistant",
   desc:"The retrieval layer that grounds an LLM — chunking, embeddings and FAISS semantic search over documents.",
   stats:[["FAISS","vector search","pk"],["MiniLM","embeddings"],["LangChain","pipeline"]],
@@ -669,14 +795,6 @@ var PROJ=[
   vtitle:"How the assistant finds the right passage",
   vnote:"Every document becomes a point in meaning-space. A question lights up the nearest points (pink), and those exact passages are handed to the LLM as cited sources.",
   ax:["",""]},
- {kick:"NLP · 2026",name:"Aviation Sentiment",
-  desc:"Classifying 14,640 real airline tweets by sentiment — Bag-of-Words beat Word2Vec on short, noisy text.",
-  stats:[["80.4%","accuracy","pk"],["0.74","macro-F1"],["14,640","tweets"]],
-  data:"Twitter US Airline Sentiment · 14,640 tweets",tools:["Python","scikit-learn","NLTK","gensim"],
-  href:"https://github.com/kndukuba17-hub/Aviation-Sentiment-Classifier",viz:"tokens",
-  vtitle:"Words that swing a tweet positive or negative",
-  vnote:"Taller bars are the words the model leans on most when judging a tweet. Being able to read them keeps the model transparent — 80% accurate across 14,640 tweets.",
-  ax:["individual words","weight in decision"]},
  {kick:"Recommender · 2026",name:"E-Commerce Recommender",
   desc:"Item-based collaborative filtering on 805k transactions, evaluated honestly against a popularity baseline.",
   stats:[["~1.5×","lift on precision@10","pk"],["35%","hit-rate"],["805K","transactions"]],
@@ -692,7 +810,12 @@ var panels=document.getElementById("panels"), stage=document.getElementById("sta
 function vizFull(p){
   var ax=p.ax||["",""];
   var axhtml=(ax[0]||ax[1])?'<div class="axl"><span>'+ax[0]+'</span><span>'+ax[1]+'</span></div>':'';
-  return '<div class="vizhead">'+p.vtitle+'</div><div class="vizbody">'+vizHTML(p.viz)+'</div>'+axhtml+'<div class="viznote">'+p.vnote+'</div>';
+  var body = p.viz==="series" ? vizSeries(p)
+           : p.viz==="vbars"  ? vizVBars(p)
+           : p.viz==="lift"   ? vizLift(p)
+           : p.viz==="dd"     ? vizDD()
+           : vizHTML(p.viz);
+  return '<div class="vizhead">'+p.vtitle+'</div><div class="vizbody">'+body+'</div>'+axhtml+'<div class="viznote">'+p.vnote+'</div>';
 }
 PROJ.forEach(function(p,i){
   var pan=document.createElement("div"); pan.className="panel reveal"; pan.setAttribute("data-i",i);
@@ -719,10 +842,83 @@ function vizHTML(t){
   return "";
 }
 
+/* Charts for the newer projects, drawn from the numbers in PROJ rather than from
+   hand-tuned decoration — if a result changes, the chart changes with it. */
+function vizSeries(p){
+  var S=p.series, pts=S.pts, lo=S.pad[0], hi=S.pad[1];
+  // Highlight the genuine winner, not the first row. On the football card the first
+  // row is my own model and it is the one that loses - marking it would invert the
+  // whole point of the chart.
+  var best=0;
+  for(var k=1;k<pts.length;k++){
+    if(S.kind==="lower" ? pts[k][0]<pts[best][0] : pts[k][0]>pts[best][0]) best=k;
+  }
+  var rows=pts.map(function(d,i){
+    // Bar length always means "better", so a lower-is-better metric is drawn inverted.
+    // Plotting Brier score directly gives the losing model the longest bar, which reads
+    // as a win at a glance and takes a paragraph to un-say.
+    var u=(d[0]-lo)/(hi-lo);
+    var w=Math.max(3,(S.kind==="lower"?1-u:u)*100);
+    return '<div class="srow"><span class="slab">'+d[1]+'</span>'
+      +'<span class="sbar"><i class="'+(i===best?"hot":"")+'" data-w="'+w.toFixed(1)+'"></i></span>'
+      +'<span class="sval">'+S.fmt(d[0])+'</span></div>';
+  }).join("");
+  return '<div class="series" data-series>'+rows+'</div>';
+}
+function vizVBars(p){
+  var S=p.series;
+  return '<div class="vbars" data-series>'+S.pts.map(function(d,i){
+    return '<div class="vcol"><span class="vval">'+S.fmt(d[0])+'</span>'
+      +'<i class="'+(S.hot.indexOf(i)>=0?"warn":"hot")+'" data-w="'+((d[0]/S.max)*100).toFixed(1)+'"></i>'
+      +'<span class="vlab">'+d[1]+'</span></div>';
+  }).join("")+'</div>';
+}
+function vizLift(p){
+  var pts=p.series.pts, mx=2.0;
+  var d=pts.map(function(q,i){
+    var x=12+(Math.log10(q[0])/2)*100, y=112-((q[1]-1)/(mx-1))*96;
+    return (i?"L":"M")+x.toFixed(1)+" "+y.toFixed(1);
+  }).join(" ");
+  return '<svg class="svgviz" viewBox="0 0 120 120">'
+    +'<line x1="12" y1="112" x2="112" y2="112" stroke="#3a3a45"/>'
+    +'<line x1="12" y1="16" x2="12" y2="112" stroke="#3a3a45"/>'
+    +'<line x1="12" y1="112" x2="112" y2="112" stroke="#2a2a33" stroke-dasharray="3 3"/>'
+    +'<path d="'+d+'" fill="none" stroke="#FF2E88" stroke-width="3" stroke-linecap="round" '
+    +'pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1" data-roc/>'
+    +pts.map(function(q){var x=12+(Math.log10(q[0])/2)*100,y=112-((q[1]-1)/(mx-1))*96;
+      return '<circle cx="'+x.toFixed(1)+'" cy="'+y.toFixed(1)+'" r="2.6" fill="#FF2E88"/>';}).join("")
+    +'</svg>';
+}
+/* The double-descent curve, drawn from the shape the experiments actually produced:
+   a classical dip, the spike at the interpolation threshold, then a second descent
+   that finishes below the classical best. */
+function vizDD(){
+  var d="",n=96;
+  for(var i=0;i<n;i++){
+    var u=i/(n-1);
+    var r=0.78*Math.exp(-u/0.085)+0.34+0.86*Math.exp(-Math.pow((u-0.46)/0.045,2))
+          -0.30*(u>0.46?(1-Math.exp(-(u-0.46)/0.22)):0);
+    r=Math.min(0.97,Math.max(0.05,r));
+    d+=(i?"L":"M")+(12+u*100).toFixed(1)+" "+(112-r*96).toFixed(1)+" ";
+  }
+  return '<svg class="svgviz" viewBox="0 0 120 120">'
+    +'<line x1="12" y1="16" x2="12" y2="112" stroke="#3a3a45"/>'
+    +'<line x1="12" y1="112" x2="112" y2="112" stroke="#3a3a45"/>'
+    +'<line x1="58" y1="16" x2="58" y2="112" stroke="#5BC8F5" stroke-width="1" stroke-dasharray="3 3" opacity=".65"/>'
+    +'<text x="60" y="24" fill="#5BC8F5" font-size="7" font-family="monospace">params = samples</text>'
+    +'<path d="'+d+'" fill="none" stroke="#FF2E88" stroke-width="3" stroke-linejoin="round" '
+    +'pathLength="1" style="stroke-dasharray:1;stroke-dashoffset:1" data-roc/>'
+    +'</svg>';
+}
+
 /* activate viz on scroll + animate */
 var vizzes=stage?[].slice.call(stage.querySelectorAll(".viz")):[];
 function animateViz(v){
   v.querySelectorAll("[data-bars] i").forEach(function(b){b.style.height=b.getAttribute("data-h")+"%";});
+  v.querySelectorAll(".series i").forEach(function(b,k){
+    setTimeout(function(){b.style.width=b.getAttribute("data-w")+"%";},60+k*90);});
+  v.querySelectorAll(".vbars i").forEach(function(b,k){
+    setTimeout(function(){b.style.height=b.getAttribute("data-w")+"%";},60+k*90);});
   var roc=v.querySelector("[data-roc]"); if(roc){roc.style.transition="none";roc.style.strokeDashoffset="1";void roc.getBoundingClientRect();roc.style.transition="stroke-dashoffset 1.4s ease";roc.style.strokeDashoffset="0";}
   var cl=v.querySelector("[data-clusters]"); if(cl && !cl.dataset.done){cl.dataset.done=1;var cx=[26,72,30,74],cy=[30,28,74,72];for(var i=0;i<44;i++){var c=i%4;var dot=document.createElement("i");dot.style.left=(cx[c]+(Math.random()-.5)*26)+"%";dot.style.top=(cy[c]+(Math.random()-.5)*26)+"%";dot.style.animationDelay=(Math.random()*6)+"s";dot.style.opacity=.55+Math.random()*.4;cl.appendChild(dot);}}
   var net=v.querySelector("[data-net]"); if(net && !net.dataset.done){net.dataset.done=1;var pts=[];for(var i=0;i<9;i++)pts.push([15+Math.random()*90,15+Math.random()*90]);var s="";for(var i=0;i<pts.length;i++)for(var j=i+1;j<pts.length;j++){if(Math.random()<.3)s+='<line x1="'+pts[i][0]+'" y1="'+pts[i][1]+'" x2="'+pts[j][0]+'" y2="'+pts[j][1]+'" stroke="rgba(255,46,136,.25)" stroke-width="0.6"/>';}pts.forEach(function(p,k){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(k===0?4:2.6)+'" fill="#FF2E88"><animate attributeName="opacity" values="0.4;1;0.4" dur="'+(2+Math.random()*2)+'s" repeatCount="indefinite"/></circle>';});net.innerHTML=s;}
@@ -990,7 +1186,10 @@ var rt=null;addEventListener("resize",function(){if(!ready)return;clearTimeout(r
 <canvas id="morph" aria-hidden="true"></canvas>
 <div class="pdet" id="pdet" role="dialog" aria-modal="true" aria-label="Project detail">
   <div class="pdet-card"><button class="pdet-close" id="pdetClose">Close ✕</button>
-    <div class="pdet-body"></div></div>
+    <div class="pdet-split">
+      <div class="pdet-aside" aria-hidden="true"></div>
+      <div class="pdet-body"></div>
+    </div></div>
 </div>
 <div id="guide" class="guide" hidden>
   <button class="guide-btn" id="guideBtn" aria-label="Kaycee's character guide. Activate to interact.">
@@ -998,6 +1197,6 @@ var rt=null;addEventListener("resize",function(){if(!ready)return;clearTimeout(r
   </button>
   <div class="guide-say" id="guideSay" role="status" aria-live="polite" hidden></div>
 </div>
-<script type="module" src="js/main.js?v=20261121123731"></script>
+<script type="module" src="js/main.js?v=20261208181758"></script>
 </body>
 </html>

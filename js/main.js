@@ -3,13 +3,13 @@
  * Deliberately additive: the original site still renders and works if this module fails
  * to load or the browser cannot run it. Everything here is enhancement.
  */
-import { tick, clamp, reduced, coarse } from "./tokens.js?v=20261121123731";
-import { PixelField } from "./pixel-field.js?v=20261121123731";
-import { Mii } from "./mii.js?v=20261121123731";
-import { Morph } from "./morph.js?v=20261121123731";
-import { Spotlight } from "./spotlight.js?v=20261121123731";
-import { Gallery } from "./gallery.js?v=20261121123731";
-import { AboutStory } from "./about.js?v=20261121123731";
+import { tick, clamp, reduced, coarse } from "./tokens.js?v=20261208181758";
+import { PixelField } from "./pixel-field.js?v=20261208181758";
+import { Mii } from "./mii.js?v=20261208181758";
+import { Morph } from "./morph.js?v=20261208181758";
+import { Spotlight } from "./spotlight.js?v=20261208181758";
+import { Gallery } from "./gallery.js?v=20261208181758";
+import { AboutStory } from "./about.js?v=20261208181758";
 
 const $ = id => document.getElementById(id);
 
@@ -220,6 +220,23 @@ if ($("deck")) {
     if (!mii) return;
     const mid = (gallery.cards.length - 1) / 2;
     mii.pointAt(clamp((i - mid) / mid, -1, 1));
+  };
+  /* On opening a card the character steps forward, gives a one-line read on the
+     project, then retreats to his corner so he is not sitting on the detail. The
+     timer is cleared on close and on re-open, or a fast click-through would leave
+     him stuck forward with a stale line. */
+  let briefT = 0;
+  gallery.onOpen = (i, p) => {
+    if (!guide) return;
+    clearTimeout(briefT);
+    guide.classList.add("is-brief");
+    if (p.line) speak(p.line, 4600);
+    mii?.set("explaining", 2400);
+    briefT = setTimeout(() => guide.classList.remove("is-brief"), 4200);
+  };
+  gallery.onClose = () => {
+    clearTimeout(briefT);
+    guide?.classList.remove("is-brief");
   };
   $("pdetClose")?.addEventListener("click", () => gallery.close());
   $("pdet")?.addEventListener("click", e => { if (e.target === $("pdet")) gallery.close(); });
