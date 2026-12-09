@@ -7,7 +7,7 @@
  * Every word here is Kaycee's own, lifted from the About copy below - this retells it,
  * it does not invent a second version of him.
  */
-import { clamp, reduced, coarse } from "./tokens.js?v=20261208181758";
+import { clamp, reduced, coarse } from "./tokens.js?v=20261209122023";
 
 export const BEATS = [
   { t: `Hi, I&rsquo;m Kaycee!`, s: "excited" },

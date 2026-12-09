@@ -184,17 +184,23 @@
   .slab{font-family:var(--mono,"SF Mono",Menlo,monospace);font-size:.6rem;letter-spacing:.04em;
     color:var(--muted);text-transform:uppercase;text-align:right;white-space:nowrap}
   .sbar{display:block;height:13px;background:#16161e;border-radius:3px;overflow:hidden}
-  .sbar i{display:block;height:100%;width:0;background:#2e2e3b;border-radius:3px;
-    transition:width 1.05s cubic-bezier(.2,.8,.2,1)}
+  /* Scale rather than animate width/height. A percentage size here has to resolve
+     against a chain of percentage-sized ancestors, and inside the detail overlay that
+     chain goes indefinite - the bar computes to 0px and the chart renders empty.
+     A transform depends on nothing but the box it is already in. */
+  .sbar i{display:block;height:100%;width:100%;background:#2e2e3b;border-radius:3px;
+    transform:scaleX(0);transform-origin:left center;
+    transition:transform 1.05s cubic-bezier(.2,.8,.2,1)}
   .sbar i.hot{background:linear-gradient(90deg,var(--pink),var(--pinkdim))}
   .sval{font-family:var(--mono,"SF Mono",Menlo,monospace);font-size:.68rem;color:var(--ink)}
   /* vertical per-class bars, with the hard class called out rather than hidden */
   .vbars{display:flex;align-items:flex-end;justify-content:center;gap:clamp(14px,4vw,34px);
     height:76%;width:88%}
   .vcol{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;flex:1;max-width:84px}
-  .vcol i{display:block;width:100%;height:0;border-radius:3px 3px 0 0;
+  .vcol i{display:block;width:100%;height:100%;border-radius:3px 3px 0 0;
     background:linear-gradient(180deg,var(--pink),var(--pinkdim));
-    transition:height 1.05s cubic-bezier(.2,.8,.2,1)}
+    transform:scaleY(0);transform-origin:center bottom;
+    transition:transform 1.05s cubic-bezier(.2,.8,.2,1)}
   .vcol i.warn{background:linear-gradient(180deg,#6E1340,#3a0b23)}
   .vval{font-family:var(--mono,"SF Mono",Menlo,monospace);font-size:.66rem;color:var(--ink);padding-bottom:5px}
   .vlab{font-family:var(--mono,"SF Mono",Menlo,monospace);font-size:.56rem;letter-spacing:.05em;
@@ -207,7 +213,7 @@
   .dotfield i{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--pink);opacity:.85;transform:translate(-50%,-50%);animation:floaty 6s ease-in-out infinite}
   @keyframes floaty{0%,100%{margin-top:0}50%{margin-top:-6px}}
   .heat{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;width:74%;height:74%}
-  .heat i{border-radius:3px;background:var(--pink)}
+  .heat i{border-radius:3px;background:#51204a;opacity:.18;transform:scale(.55)}
 
   /* ===== ABOUT ===== */
   .about{padding-bottom:40px}
@@ -916,14 +922,29 @@ var vizzes=stage?[].slice.call(stage.querySelectorAll(".viz")):[];
 function animateViz(v){
   v.querySelectorAll("[data-bars] i").forEach(function(b){b.style.height=b.getAttribute("data-h")+"%";});
   v.querySelectorAll(".series i").forEach(function(b,k){
-    setTimeout(function(){b.style.width=b.getAttribute("data-w")+"%";},60+k*90);});
+    setTimeout(function(){b.style.transform="scaleX("+(+b.getAttribute("data-w")/100)+")";},60+k*90);});
   v.querySelectorAll(".vbars i").forEach(function(b,k){
-    setTimeout(function(){b.style.height=b.getAttribute("data-w")+"%";},60+k*90);});
+    setTimeout(function(){b.style.transform="scaleY("+(+b.getAttribute("data-w")/100)+")";},60+k*90);});
   var roc=v.querySelector("[data-roc]"); if(roc){roc.style.transition="none";roc.style.strokeDashoffset="1";void roc.getBoundingClientRect();roc.style.transition="stroke-dashoffset 1.4s ease";roc.style.strokeDashoffset="0";}
   var cl=v.querySelector("[data-clusters]"); if(cl && !cl.dataset.done){cl.dataset.done=1;var cx=[26,72,30,74],cy=[30,28,74,72];for(var i=0;i<44;i++){var c=i%4;var dot=document.createElement("i");dot.style.left=(cx[c]+(Math.random()-.5)*26)+"%";dot.style.top=(cy[c]+(Math.random()-.5)*26)+"%";dot.style.animationDelay=(Math.random()*6)+"s";dot.style.opacity=.55+Math.random()*.4;cl.appendChild(dot);}}
   var net=v.querySelector("[data-net]"); if(net && !net.dataset.done){net.dataset.done=1;var pts=[];for(var i=0;i<9;i++)pts.push([15+Math.random()*90,15+Math.random()*90]);var s="";for(var i=0;i<pts.length;i++)for(var j=i+1;j<pts.length;j++){if(Math.random()<.3)s+='<line x1="'+pts[i][0]+'" y1="'+pts[i][1]+'" x2="'+pts[j][0]+'" y2="'+pts[j][1]+'" stroke="rgba(255,46,136,.25)" stroke-width="0.6"/>';}pts.forEach(function(p,k){s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(k===0?4:2.6)+'" fill="#FF2E88"><animate attributeName="opacity" values="0.4;1;0.4" dur="'+(2+Math.random()*2)+'s" repeatCount="indefinite"/></circle>';});net.innerHTML=s;}
-  var hg=v.querySelector("[data-heatgrid]"); if(hg && !hg.dataset.done){hg.dataset.done=1;hg.querySelectorAll("i").forEach(function(c){var o=Math.random();c.style.opacity=(.08+o*o*.9).toFixed(2);c.style.transition="opacity 1.2s ease";});}
+  var hg=v.querySelector("[data-heatgrid]");
+  if(hg && !hg.dataset.done){hg.dataset.done=1;
+    // A heatmap whose cells are all the same colour is just a pink rectangle. Vary
+    // brightness AND size so the structure survives even where opacity is flattened,
+    // and stagger the reveal so it reads as data arriving rather than a block fading in.
+    hg.querySelectorAll("i").forEach(function(c,k){
+      var o=Math.random(), v2=o*o;                       // squared: mostly cool, a few hot
+      c.style.transition="opacity .9s ease, transform .9s cubic-bezier(.2,.8,.2,1)";
+      c.style.transitionDelay=Math.min(k*5,320)+"ms";
+      c.style.background=v2>.62?"var(--pink)":v2>.3?"var(--pinkdim,#d42472)":"#51204a";
+      c.style.opacity=(.14+v2*.86).toFixed(2);
+      c.style.transform="scale("+(.55+v2*.45).toFixed(2)+")";
+    });}
 }
+/* The card overlay clones these panels, so it needs the same animator rather than a
+   second copy that silently forgets whichever viz types get added later. */
+window.__animateViz=animateViz;
 if(vizzes[0]) animateViz(vizzes[0]);
 var actIO=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting&&vizzes[+e.target.getAttribute("data-i")]){var i=+e.target.getAttribute("data-i");vizzes.forEach(function(v,j){v.classList.toggle("on",j===i);});animateViz(vizzes[i]);}});},{threshold:.55});
 document.querySelectorAll(".panel").forEach(function(p){actIO.observe(p);});
@@ -1197,6 +1218,6 @@ var rt=null;addEventListener("resize",function(){if(!ready)return;clearTimeout(r
   </button>
   <div class="guide-say" id="guideSay" role="status" aria-live="polite" hidden></div>
 </div>
-<script type="module" src="js/main.js?v=20261208181758"></script>
+<script type="module" src="js/main.js?v=20261209122023"></script>
 </body>
 </html>

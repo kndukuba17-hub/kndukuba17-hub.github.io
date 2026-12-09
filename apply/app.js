@@ -29,10 +29,43 @@ const S = {
 
 /* --------------------------------------------------------------- profile io ---- */
 
+/* Nothing saved in this browser and no local copy beside the page: ask for the file
+   rather than opening an empty form that looks like data loss. */
+function offerProfileImport() {
+  const host = document.querySelector("main") || document.body;
+  host.innerHTML = `
+    <div style="max-width:52ch;margin:12vh auto;line-height:1.6">
+      <h2>Load your profile</h2>
+      <p>Your CV data is kept on your machine rather than on this site. Load it once and
+         this browser will remember it.</p>
+      <p style="opacity:.75;font-size:.92em">The file lives in
+         <code>kc resume 2026 / cv-system / private-data / apply-profile.json</code>.</p>
+      <p><input type="file" id="profFile" accept="application/json,.json"></p>
+      <p id="profErr" style="color:#e0564d"></p>
+    </div>`;
+  document.getElementById("profFile").onchange = async e => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      if (!parsed || parsed.schema_version !== 2)
+        throw new Error("That is not a version 2 profile file.");
+      LS.set("kc_profile_v2", parsed);
+      location.reload();
+    } catch (err) {
+      document.getElementById("profErr").textContent = err.message || "Could not read that file.";
+    }
+  };
+}
+
 async function loadProfile() {
   const saved = LS.get("kc_profile_v2", null);
+  // The CV source data is personal, so it is not shipped with the site. It is imported
+  // once from the local file and then lives in this browser. `shipped` stays null unless
+  // you drop a copy back in beside the page, which only ever happens on your machine.
   let shipped = null;
   try { shipped = await (await fetch("profile.json", { cache: "no-cache" })).json(); } catch {}
+  if (!saved && !shipped) { offerProfileImport(); return; }
   if (saved && saved.schema_version === 2) {
     S.profile = saved;
     // a phone that saved its profile before career_stage existed keeps its own edits

@@ -3,13 +3,13 @@
  * Deliberately additive: the original site still renders and works if this module fails
  * to load or the browser cannot run it. Everything here is enhancement.
  */
-import { tick, clamp, reduced, coarse } from "./tokens.js?v=20261208181758";
-import { PixelField } from "./pixel-field.js?v=20261208181758";
-import { Mii } from "./mii.js?v=20261208181758";
-import { Morph } from "./morph.js?v=20261208181758";
-import { Spotlight } from "./spotlight.js?v=20261208181758";
-import { Gallery } from "./gallery.js?v=20261208181758";
-import { AboutStory } from "./about.js?v=20261208181758";
+import { tick, clamp, reduced, coarse } from "./tokens.js?v=20261209122023";
+import { PixelField } from "./pixel-field.js?v=20261209122023";
+import { Mii } from "./mii.js?v=20261209122023";
+import { Morph } from "./morph.js?v=20261209122023";
+import { Spotlight } from "./spotlight.js?v=20261209122023";
+import { Gallery } from "./gallery.js?v=20261209122023";
+import { AboutStory } from "./about.js?v=20261209122023";
 
 const $ = id => document.getElementById(id);
 

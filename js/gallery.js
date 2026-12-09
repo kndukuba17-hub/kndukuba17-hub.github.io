@@ -8,8 +8,8 @@
  * not have. Opening a card clones the matching panel the page already builds, so every
  * figure in the detail view is the real one and cannot drift from the page.
  */
-import { C, tick, clamp, reduced, coarse } from "./tokens.js?v=20261208181758";
-import { drawCardArt } from "./card-art.js?v=20261208181758";
+import { C, tick, clamp, reduced, coarse } from "./tokens.js?v=20261209122023";
+import { drawCardArt } from "./card-art.js?v=20261209122023";
 
 /* panel = index into the existing #panels list; null means the card carries its own copy */
 export const DECK = [
@@ -95,6 +95,7 @@ export class Gallery {
     });
     this._swipe(deck);
     this._holo(deck);
+    this._animate();
     addEventListener("resize", () => this.layout(), { passive: true });
     this.layout();
   }
@@ -162,6 +163,11 @@ export class Gallery {
         `translate(-50%,-50%) translate3d(${x}px,${y}px,0) rotate(${rot}deg) scale(${sc})`;
       c.style.zIndex = String(40 - ad);
       c.style.opacity = ad === 0 ? "1" : String(Math.max(.58, 1 - ad * .13));
+      // a card that just lost focus is frozen mid-motion, so redraw its rest pose
+      if (c.classList.contains("is-active") && ad !== 0) {
+        const cv = c.querySelector(".cviz");
+        if (cv && cv.clientWidth) drawCardArt(cv, DECK[idx].art, idx + 1, 0);
+      }
       c.classList.toggle("is-active", ad === 0);
       c.setAttribute("aria-selected", ad === 0 ? "true" : "false");
       c.tabIndex = ad === 0 ? 0 : -1;
@@ -183,7 +189,26 @@ export class Gallery {
     if (c.dataset.drawn) return;
     const cv = c.querySelector(".cviz");
     if (!cv || !cv.clientWidth || !cv.clientHeight) return;   // retry on the next layout
-    if (drawCardArt(cv, DECK[idx].art, idx + 1)) c.dataset.drawn = "1";
+    if (drawCardArt(cv, DECK[idx].art, idx + 1, 0)) c.dataset.drawn = "1";
+  }
+
+  /* The focused card's art is alive - satellites orbit, the road runs, the envelope
+     climbs. Only ever one canvas at a time, capped at 24fps: the motion is slow enough
+     that more frames buy nothing, and the deck already shares one ticker that stops
+     dead when the tab is hidden. Reduced-motion users get the still frame. */
+  _animate() {
+    if (reduced()) return;
+    let last = 0;
+    tick((dt, now) => {
+      if (now - last < 42) return;                 // ~24fps is plenty for this motion
+      last = now;
+      const card = this.cards[this.i];
+      if (!card || card.style.display === "none") return;
+      const r = this.deck.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > innerHeight) return;   // off screen: do not burn frames
+      const cv = card.querySelector(".cviz");
+      if (cv && cv.clientWidth) drawCardArt(cv, DECK[this.i].art, this.i + 1, now / 1000);
+    });
   }
 
   /* detail: the card stays on screen beside its write-up, so you never lose your place */
@@ -192,6 +217,9 @@ export class Gallery {
     const body = this.overlay.querySelector(".pdet-body");
     const aside = this.overlay.querySelector(".pdet-aside");
     body.textContent = "";
+    // Open first: a display:none overlay has no layout, so canvases measure 0x0 and
+    // transitions have no start value to run from. Everything below depends on this.
+    this.overlay.classList.add("open");
     if (aside) {
       aside.innerHTML = `<div class="pdet-cardart">
           <span class="holo" aria-hidden="true"></span>
@@ -199,8 +227,8 @@ export class Gallery {
           <canvas aria-hidden="true"></canvas>
           <span class="cfoot"><span class="cname">${p.name}</span><span class="cmark">KN</span></span>
         </div>`;
-      // the overlay must be visible before the canvas has a measurable size
-      requestAnimationFrame(() => drawCardArt(aside.querySelector("canvas"), p.art, idx + 1));
+      void aside.offsetWidth;                       // force layout, then measure for real
+      drawCardArt(aside.querySelector("canvas"), p.art, idx + 1);
     }
 
     if (p.panel !== null && this.panelsHost) {
@@ -209,20 +237,22 @@ export class Gallery {
         const clone = src.cloneNode(true);
         clone.classList.remove("reveal");
         body.appendChild(clone);
-        // originals animate on scroll; a clone never gets that, so fire it here
-        requestAnimationFrame(() => {
-          clone.querySelectorAll("[data-bars] i").forEach(b => {
-            b.style.height = b.getAttribute("data-h") + "%";
-          });
-          clone.querySelectorAll(".series i").forEach((b, k) =>
-            setTimeout(() => { b.style.width = b.getAttribute("data-w") + "%"; }, 80 + k * 90));
-          clone.querySelectorAll(".vbars i").forEach((b, k) =>
-            setTimeout(() => { b.style.height = b.getAttribute("data-w") + "%"; }, 80 + k * 90));
-          clone.querySelectorAll("[data-roc]").forEach(r => {
-            r.style.transition = "stroke-dashoffset 1.3s ease";
-            r.style.strokeDashoffset = "0";
-          });
-        });
+        // Originals animate on scroll; a clone never gets that, so fire it here - using
+        // the page's own animator rather than a second copy, which previously knew about
+        // bars and paths only and left every heatmap, cluster field and network a flat
+        // block of colour. The clone also inherits the "already animated" flags, so they
+        // have to be cleared or the animator skips the very thing we cloned it for.
+        clone.querySelectorAll("[data-done], [data-heatgrid], [data-clusters], [data-net]")
+          .forEach(el => delete el.dataset.done);
+        // Paint synchronously after a forced reflow rather than inside rAF. A throttled
+        // or stalled rAF - a background tab, low-power mode, an embedded webview - would
+        // otherwise leave the charts blank, and a chart that never draws is a worse
+        // failure than one that does not animate. The reflow is what makes the CSS
+        // transitions run from their start values; the stagger is plain setTimeout.
+        void clone.offsetWidth;
+        window.__animateViz?.(clone);
+        // .series and .vbars are handled by __animateViz above - deliberately not
+        // duplicated here, because the last copy of this logic drifted out of sync.
       }
     }
     if (!body.childNodes.length) {
@@ -233,7 +263,6 @@ export class Gallery {
         ${p.stack ? `<div class="pstack">${p.stack.map(t => `<span>${t}</span>`).join("")}</div>` : ""}
         ${p.href ? `<a class="go" data-mag href="${p.href}" target="_blank" rel="noopener">${p.cta || "Open ↗"}</a>` : ""}`;
     }
-    this.overlay.classList.add("open");
     document.body.style.overflow = "hidden";
     this.overlay.querySelector(".pdet-close")?.focus();
     this.onOpen?.(idx, p);

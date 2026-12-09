@@ -9,7 +9,7 @@
  * reads as one world, and every routine is deterministic in `seed` - a card redrawn on
  * resize is identical, which matters because these are rendered once and cached.
  */
-import { C } from "./tokens.js?v=20261208181758";
+import { C } from "./tokens.js?v=20261209122023";
 
 const rng = n => () => (n = (n * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
 
@@ -32,25 +32,30 @@ const ring = (put, cx, cy, r, col, a = 1, w = 1) => {
   }
 };
 
+/* Each renderer takes `t`, a time in seconds. Motion is deliberately small - these are
+   200px lids on a card, so anything energetic reads as noise. Only the focused card is
+   ever re-rendered; the rest are drawn once and left alone. */
 const ART = {
   /* Yves OS - a core with things in orbit around it. A system, not a chart. */
-  orbit(put, cols, rows, rnd) {
+  orbit(put, cols, rows, rnd, t) {
     const cx = cols >> 1, cy = (rows >> 1) - 1;
     ring(put, cx, cy, Math.round(cols * .40), C.char, .55);
     ring(put, cx, cy, Math.round(cols * .27), C.pinkLo, .75);
     disc(put, cx, cy, Math.round(cols * .105), C.pink);
     disc(put, cx, cy, Math.round(cols * .155), C.pinkDim, .32);
-    const sats = [[.40, -0.5], [.40, 2.3], [.27, 1.1], [.27, 3.9]];
-    sats.forEach(([r, a], i) => {
-      const R = cols * r;
+    const sats = [[.40, -0.5, .30], [.40, 2.3, .30], [.27, 1.1, -.46], [.27, 3.9, -.46]];
+    sats.forEach(([r, a0, spd], i) => {
+      const R = cols * r, a = a0 + t * spd;
       disc(put, Math.round(cx + Math.cos(a) * R), Math.round(cy + Math.sin(a) * R * .72),
            i < 2 ? 2 : 1, i < 2 ? C.pink : C.pinkDim);
     });
+    disc(put, cx, cy, Math.round(cols * .105) + 1, C.pink, .18 + .14 * Math.sin(t * 1.9));
   },
 
   /* Football market model - a ball mid-flight with the arc it came in on. */
-  ball(put, cols, rows, rnd) {
-    const cx = Math.round(cols * .56), cy = Math.round(rows * .44), r = Math.round(cols * .21);
+  ball(put, cols, rows, rnd, t) {
+    const bob = Math.sin(t * 1.6) * rows * .035;
+    const cx = Math.round(cols * .56), cy = Math.round(rows * .44 + bob), r = Math.round(cols * .21);
     for (let i = 0; i < 34; i++) {          // the arc, fading behind the ball
       const u = i / 33;
       const x = cx - (1 - u) * cols * .62;
@@ -70,7 +75,7 @@ const ART = {
   },
 
   /* Road casualties - a road running to the horizon, one hazard lit up. */
-  road(put, cols, rows, rnd) {
+  road(put, cols, rows, rnd, t) {
     const hx = cols / 2, hy = Math.round(rows * .30);
     for (let y = hy; y < rows; y++) {
       const u = (y - hy) / (rows - hy);
@@ -79,15 +84,15 @@ const ART = {
         put(x, y, C.char, .16 + u * .30);
       put(Math.round(hx - half), y, C.pinkLo, .5 + u * .4);        // verges
       put(Math.round(hx + half), y, C.pinkLo, .5 + u * .4);
-      if ((y - hy) % 5 < 2 + u * 2) put(hx, y, C.pink, .35 + u * .6);   // centre line
+      if (Math.floor(y - hy + t * 9) % 5 < 2 + u * 2) put(hx, y, C.pink, .35 + u * .6);
     }
     const wy = Math.round(hy + (rows - hy) * .52);
     disc(put, Math.round(hx + cols * .20), wy, 2, C.pink);          // the hazard
-    disc(put, Math.round(hx + cols * .20), wy, 4, C.pink, .22);
+    disc(put, Math.round(hx + cols * .20), wy, 4, C.pink, .14 + .16 * Math.sin(t * 3.1));
   },
 
   /* Review intelligence - a row of rating stars, the last one wrong. */
-  stars(put, cols, rows, rnd) {
+  stars(put, cols, rows, rnd, t) {
     // A real five-pointed star: build the ten vertices, then rasterise by
     // point-in-polygon. The cheap "modulate the radius by cos(2.5 * theta)" trick
     // gives a flower, not a star - the lobes are round where a star has straight edges.
@@ -110,7 +115,9 @@ const ART = {
     };
     const r = Math.round(cols * .165), gap = Math.round(cols * .325);
     const x0 = Math.round(cols / 2 - gap), y0 = Math.round(rows * .33);
-    for (let i = 0; i < 3; i++) star(x0 + i * gap, y0, r, i < 2 ? C.pink : C.pinkDim, i < 2 ? 1 : .5);
+    for (let i = 0; i < 3; i++)
+      star(x0 + i * gap, y0, r, i < 2 ? C.pink : C.pinkDim,
+           i < 2 ? 1 : .34 + .22 * (0.5 + 0.5 * Math.sin(t * 2.4)));
     // a speech bubble underneath: the review text the stars do not capture
     const bx = Math.round(cols * .20), by = Math.round(rows * .60);
     const bw = Math.round(cols * .60), bh = Math.round(rows * .22);
@@ -126,7 +133,7 @@ const ART = {
   },
 
   /* Uplift - one envelope lifts off, the rest stay put. The whole idea in one picture. */
-  envelope(put, cols, rows, rnd) {
+  envelope(put, cols, rows, rnd, t) {
     const env = (ex, ey, w, h, col, a) => {
       for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
         const edge = y === 0 || y === h - 1 || x === 0 || x === w - 1;
@@ -140,16 +147,19 @@ const ART = {
     const w = Math.round(cols * .30), h = Math.round(rows * .15);
     env(Math.round(cols * .10), Math.round(rows * .66), w, h, C.pinkLo, .55);
     env(Math.round(cols * .58), Math.round(rows * .70), w, h, C.pinkLo, .55);
-    env(Math.round(cols * .34), Math.round(rows * .30), w, h, C.pink, 1);   // the one that worked
+    const lift = Math.round(Math.sin(t * 1.5) * rows * .03);
+    const ey = Math.round(rows * .30) + lift;
+    env(Math.round(cols * .34), ey, w, h, C.pink, 1);       // the one that worked
     for (let i = 0; i < 9; i++) {                           // its exhaust
-      const y = Math.round(rows * .30) + h + 1 + i;
       const s = Math.max(0, 3 - Math.floor(i / 2));
-      for (let x = -s; x <= s; x++) put(Math.round(cols * .34) + (w >> 1) + x, y, C.pink, .5 - i * .05);
+      const a = (.5 - i * .05) * (.65 + .35 * Math.sin(t * 7 - i * .9));
+      for (let x = -s; x <= s; x++)
+        put(Math.round(cols * .34) + (w >> 1) + x, ey + h + 1 + i, C.pink, a);
     }
   },
 
   /* Double descent - the curve itself. Down, a spike, then down past where it started. */
-  curve(put, cols, rows, rnd) {
+  curve(put, cols, rows, rnd, t) {
     // risk(u): high when underfit, a classical dip, the spike at the interpolation
     // threshold, then the second descent finishing below the classical best.
     const risk = u =>
@@ -166,8 +176,9 @@ const ART = {
     const ux = Math.round(.46 * (W - 1));                     // the threshold marker
     for (let y = 3; y < rows - 3; y += 3) put(2 + ux, y, C.char, .5);
     for (let x = 2; x < cols - 2; x++) put(x, rows - 3, C.char, .45);
+    const head = Math.floor(((t * .34) % 1) * W);
     for (let i = 0; i < W; i++) {
-      const hot = Math.abs(i - ux) < W * .05;
+      const hot = Math.abs(i - ux) < W * .05 || Math.abs(i - head) < 2;
       // join consecutive samples, or a steep section comes out as disconnected dots
       const y0 = ys[i], y1 = ys[Math.min(W - 1, i + 1)];
       const a = Math.min(y0, y1), b = Math.max(y0, y1);
@@ -179,7 +190,7 @@ const ART = {
   },
 
   /* Churn - a door, and the people going through it. */
-  door(put, cols, rows, rnd) {
+  door(put, cols, rows, rnd, t) {
     const dw = Math.round(cols * .34), dh = Math.round(rows * .50);
     const dx = Math.round(cols * .14), dy = Math.round(rows * .28);
     for (let y = 0; y < dh; y++) for (let x = 0; x < dw; x++) {
@@ -198,7 +209,7 @@ const ART = {
   },
 
   /* CLV - value stacking up over time. */
-  coin(put, cols, rows, rnd) {
+  coin(put, cols, rows, rnd, t) {
     const n = 5, cw = Math.round(cols * .17);
     for (let i = 0; i < n; i++) {
       const stack = 1 + i;
@@ -211,6 +222,8 @@ const ART = {
         }
       }
     }
+    disc(put, Math.round(cols * .16) + 4 * Math.round(cols * .17), rows - 5 - 4 * 3,
+         2, C.pink, .22 + .2 * Math.sin(t * 2.6));
     for (let i = 0; i < 16; i++) {                            // the trend above
       const u = i / 15;
       put(Math.round(cols * .14 + u * cols * .74),
@@ -221,7 +234,7 @@ const ART = {
   /* RAG - documents on the left, a retrieval core, an answer coming out. A second
      node-and-edge picture would have collided with the orbit card; this says "retrieval
      over your own documents", which is the part of RAG anyone actually cares about. */
-  docs(put, cols, rows, rnd) {
+  docs(put, cols, rows, rnd, t) {
     const dw = Math.round(cols * .26), dh = Math.round(rows * .20);
     for (let k = 2; k >= 0; k--) {
       const dx = 3 + k * 2, dy = Math.round(rows * .22) + k * Math.round(rows * .17);
@@ -239,16 +252,17 @@ const ART = {
     const R = Math.round(cols * .13);                                   // the core
     for (let y = -R; y <= R; y++) for (let x = -R; x <= R; x++)
       if (Math.abs(x) + Math.abs(y) <= R) put(cx + x, cy + y, Math.abs(x) + Math.abs(y) > R - 2 ? C.pink : C.pinkDim, 1);
+    const glow = .12 + .22 * (0.5 + 0.5 * Math.sin(t * 2.2));
     for (let y = -R - 2; y <= R + 2; y++) for (let x = -R - 2; x <= R + 2; x++)
       if (Math.abs(x) + Math.abs(y) <= R + 2 && Math.abs(x) + Math.abs(y) > R)
-        put(cx + x, cy + y, C.pink, .22);
+        put(cx + x, cy + y, C.pink, glow);
     for (let ln = 0; ln < 2; ln++)                                      // the answer
       for (let x = 0; x < Math.round(cols * .16) - ln * 3; x++)
         put(cx + R + 3 + x, cy - 1 + ln * 3, C.pink, .85 - ln * .25);
   },
 
   /* Recommender - a grid of items with a few picked out for you. */
-  grid(put, cols, rows, rnd) {
+  grid(put, cols, rows, rnd, t) {
     const gx = 4, gy = Math.round(rows * .18), cw = 4, n = Math.floor((cols - 8) / cw);
     const m = Math.floor((rows * .66) / cw);
     const hot = new Set([n + 2, n * 2 + 5, n * 3 + 1, n + 6]);
@@ -256,14 +270,15 @@ const ART = {
       const k = r * n + cc, on = hot.has(k);
       for (let y = 0; y < 3; y++) for (let x = 0; x < 3; x++)
         put(gx + cc * cw + x, gy + r * cw + y, on ? C.pink : C.char, on ? 1 : .34);
-      if (on) disc(put, gx + cc * cw + 1, gy + r * cw + 1, 3, C.pink, .13);
+      if (on) disc(put, gx + cc * cw + 1, gy + r * cw + 1, 3, C.pink,
+                   .07 + .13 * (0.5 + 0.5 * Math.sin(t * 2.1 + k)));
     }
   },
 };
 
 export const ART_KINDS = Object.keys(ART);
 
-export function drawCardArt(cv, kind, seed) {
+export function drawCardArt(cv, kind, seed, t = 0) {
   const dpr = Math.min(2, devicePixelRatio || 1);
   const w = cv.clientWidth || 200, h = cv.clientHeight || 230;
   if (!w || !h) return false;
@@ -280,7 +295,7 @@ export function drawCardArt(cv, kind, seed) {
   for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++)
     if (rnd() > .94) put(x, y, C.char, .45);
 
-  (ART[kind] || ART.orbit)(put, cols, rows, rnd);
+  (ART[kind] || ART.orbit)(put, cols, rows, rnd, t);
   c.globalAlpha = 1;
   return true;
 }

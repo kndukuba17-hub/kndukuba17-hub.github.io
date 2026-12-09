@@ -603,17 +603,42 @@ function openSettings() {
   $("dlg").showModal();
 }
 
+/* The prep content is personal - rehearsed answers, STAR stories, the lot - so it is
+   not shipped with the site. It lives in your own browser storage, imported once from
+   the JSON file you keep locally. The app is public; what is in it is not. */
+const PREP_KEY = "kc_prep_content_v1";
+
+function askForPrepFile(message) {
+  $("view").innerHTML = `
+    <div class="empty" style="max-width:48ch;margin:12vh auto;text-align:left;line-height:1.6">
+      <p><b>${message}</b></p>
+      <p>Your prep content is kept on your machine rather than on this site, so load it
+         once here and this browser will remember it.</p>
+      <p style="opacity:.75;font-size:.92em">The file lives in
+         <code>kc resume 2026 / cv-system / private-data / interview-content.json</code>.</p>
+      <p><input type="file" id="prepFile" accept="application/json,.json"></p>
+      <p id="prepErr" style="color:#e0564d"></p>
+    </div>`;
+  $("prepFile").onchange = async e => {
+    const f = e.target.files?.[0];
+    if (!f) return;
+    try {
+      const parsed = JSON.parse(await f.text());
+      if (!parsed || typeof parsed !== "object" || !parsed.bank)
+        throw new Error("That does not look like the prep file.");
+      LS.set(PREP_KEY, parsed);
+      location.reload();
+    } catch (err) {
+      $("prepErr").textContent = err.message || "Could not read that file.";
+    }
+  };
+}
+
 async function init() {
-  try {
-    const [c, p] = await Promise.all([fetch("content.json", { cache: "no-cache" }).then(r => r.json()),
-      fetch("../apply/profile.json").then(r => r.json()).catch(() => null)]);
-    S.C = c;
-    // prefer the profile he edited on the Apply page, it may have details the shipped one lacks
-    S.profile = LS.get("kc_profile_v2", null) || p;
-  } catch {
-    $("view").innerHTML = `<div class="empty">Couldn't load your prep content. Check your connection and reload.</div>`;
-    return;
-  }
+  // localStorage first; the site no longer carries a copy to fall back to
+  S.C = LS.get(PREP_KEY, null);
+  if (!S.C) { askForPrepFile("Load your prep content to get started."); return; }
+  S.profile = LS.get("kc_profile_v2", null);
 
   document.querySelectorAll("#nav button").forEach(b => b.onclick = () => go(b.dataset.v));
   $("gear").onclick = openSettings;
